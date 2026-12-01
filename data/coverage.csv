@@ -1,0 +1,6 @@
+date,source,found,new,only_here
+2026-12-01,ats:smartrecruiters,16,16,13
+2026-12-01,jobspy:indeed,59,59,41
+2026-12-01,jobspy:linkedin,382,382,368
+2026-12-01,mycareersfuture,416,416,410
+2026-12-01,TOTAL,852,852,employeurs_suivis=7;decouverts=7

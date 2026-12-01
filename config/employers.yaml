@@ -10,4 +10,65 @@
 #   - {ats: smartrecruiters, slug: <slug>}            jobs.smartrecruiters.com/<slug>
 #   - {ats: workday, host: <tenant>.wd3.myworkdayjobs.com, tenant: <tenant>, site: <site>}
 
-employers: []
+employers:
+- ats: workday
+  host: invesco.wd1.myworkdayjobs.com
+  tenant: invesco
+  site: IVZ
+  name: Invesco
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 1
+- ats: workday
+  host: aia.wd3.myworkdayjobs.com
+  tenant: aia
+  site: External
+  name: AIA Australia
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 1
+- ats: smartrecruiters
+  slug: CarousellGroup
+  name: Carousell
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-01'
+- ats: workday
+  host: ntu.wd3.myworkdayjobs.com
+  tenant: ntu
+  site: Careers
+  name: Nanyang Technological University
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 1
+- ats: workday
+  host: pwc.wd3.myworkdayjobs.com
+  tenant: pwc
+  site: Global_Campus_Careers
+  name: PwC
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 1
+- ats: smartrecruiters
+  slug: IkanoRetail
+  name: Ikano-Retail
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-01'
+- ats: workday
+  host: singpost.wd3.myworkdayjobs.com
+  tenant: singpost
+  site: externalCareersSite
+  name: Singapore Post
+  added: '2026-12-01'
+  via: auto
+  active: true
+  fail_count: 1

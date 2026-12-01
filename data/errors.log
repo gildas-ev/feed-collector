@@ -1,0 +1,5 @@
+[employeur workday:invesco.wd1.myworkdayjobs.com/ivz] RuntimeError('échec après 3 essais : https://invesco.wd1.myworkdayjobs.com/wday/cxs/invesco/IVZ/jobs')
+[employeur workday:aia.wd3.myworkdayjobs.com/external] RuntimeError('échec après 3 essais : https://aia.wd3.myworkdayjobs.com/wday/cxs/aia/External/jobs')
+[employeur workday:ntu.wd3.myworkdayjobs.com/careers] RuntimeError('échec après 3 essais : https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
+[employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers] RuntimeError('échec après 3 essais : https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
+[employeur workday:singpost.wd3.myworkdayjobs.com/externalcareerssite] RuntimeError('échec après 3 essais : https://singpost.wd3.myworkdayjobs.com/wday/cxs/singpost/externalCareersSite/jobs')
