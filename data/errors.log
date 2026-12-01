@@ -1,6 +1,5 @@
 [jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
-[rattrapage] 11 recherches vides relancées pour les zones prioritaires
-[employeur workday:invesco.wd1.myworkdayjobs.com/ivz (limité, réessai demain)] RateLimited('429 répété https://invesco.wd1.myworkdayjobs.com/wday/cxs/invesco/IVZ/jobs')
+[rattrapage] 4 recherches vides relancées pour les zones prioritaires
 [employeur workday:aia.wd3.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://aia.wd3.myworkdayjobs.com/wday/cxs/aia/External/jobs')
 [employeur workday:ntu.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
 [employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers (limité, réessai demain)] RateLimited('429 répété https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
