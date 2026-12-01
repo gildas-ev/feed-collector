@@ -32,6 +32,12 @@ import requests
 import yaml
 
 ROOT = Path(__file__).resolve().parent
+START = time.time()
+TIME_BUDGET = float(os.environ.get("TIME_BUDGET_MIN", "200")) * 60   # au-delà, on arrête de collecter et on enregistre
+
+
+def out_of_time() -> bool:
+    return time.time() - START > TIME_BUDGET
 CONFIG = ROOT / "config"
 DATA = ROOT / "data"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
@@ -200,9 +206,13 @@ def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
     priority = [z.lower() for z in cfg.get("priority_zones", [])]
     max_pages = int(cfg.get("linkedin_max_pages", 10))   # 10 offres par page
     blocked = 0
-    for zone in cfg["zones"]:
+    # zones prioritaires d'abord : si le temps manque, c'est Hong Kong qui est couvert en priorité
+    for zone in sorted(cfg["zones"], key=lambda z: z["location"].lower() not in priority):
         fetch_desc = bool(proxy) and zone["location"].lower() in priority
         for term in cfg["terms"]:
+            if out_of_time():
+                log_error("linkedin", f"budget de temps atteint : arrêt avant '{term}' {zone['location']}")
+                return out
             for page in range(max_pages):
                 try:
                     html = li_get(LI_SEARCH, {"keywords": term, "location": zone["location"],
@@ -257,6 +267,8 @@ def from_jobspy(cfg: dict) -> list[dict]:
     for zone in zones:
         for term in cfg["terms"]:
             for site in sites:
+                if out_of_time():
+                    break
                 is_prio = zone["location"].lower() in priority
                 if failures[site] >= 3 or (empties[site] >= 8 and not is_prio):
                     continue
@@ -415,6 +427,9 @@ ATS_FETCHERS = {
 def from_employers(employers: list[dict]) -> list[dict]:
     out = []
     for e in employers:
+        if out_of_time():
+            log_error("employeurs", "budget de temps atteint")
+            break
         if not e.get("active", True):
             continue
         try:
