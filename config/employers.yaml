@@ -1,0 +1,13 @@
+# Employeurs lus directement à la source (outil de recrutement), sans passer par LinkedIn.
+# La liste se remplit automatiquement : chaque offre trouvée par JobSpy dont le lien direct pointe vers
+# Greenhouse, Lever, Ashby, SmartRecruiters ou Workday ajoute l'employeur ici.
+# Tu peux aussi en ajouter à la main. Un employeur en échec 3 fois de suite est désactivé (active: false).
+#
+# Formats :
+#   - {ats: greenhouse, slug: <slug>}                 boards.greenhouse.io/<slug>
+#   - {ats: lever, slug: <slug>}                      jobs.lever.co/<slug>
+#   - {ats: ashby, slug: <slug>}                      jobs.ashbyhq.com/<slug>
+#   - {ats: smartrecruiters, slug: <slug>}            jobs.smartrecruiters.com/<slug>
+#   - {ats: workday, host: <tenant>.wd3.myworkdayjobs.com, tenant: <tenant>, site: <site>}
+
+employers: []

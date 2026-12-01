@@ -1,0 +1,456 @@
+"""Collecte nocturne des offres de stage, sans IA.
+
+Sources :
+  1. JobSpy : recherches publiques LinkedIn / Indeed / Glassdoor (liste complète, pas la troncature des e-mails).
+  2. Sites carrière lus à la source (Greenhouse, Lever, Ashby, SmartRecruiters, Workday) pour chaque
+     employeur de config/employers.yaml ; la liste s'enrichit automatiquement à partir des liens directs
+     trouvés par JobSpy.
+  3. MyCareersFuture (portail public de l'emploi à Singapour).
+
+Sorties (dossier data/) :
+  offers.csv          toutes les offres vues (une ligne par offre dédoublonnée, avec ses sources)
+  new/AAAA-MM-JJ.csv  offres nouvelles du jour, format compact pour le tri par Claude
+  coverage.csv        par exécution et par source : offres trouvées, nouvelles, trouvées par cette seule source
+  errors.log          erreurs de la dernière exécution
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import json
+import re
+import sys
+import time
+import traceback
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlparse
+
+import requests
+import yaml
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "config"
+DATA = ROOT / "data"
+UA = {"User-Agent": "Mozilla/5.0 (veille-stages; personal job search)"}
+SNIPPET_LEN = 600
+
+OFFER_FIELDS = ["key", "first_seen", "last_seen", "sources", "title", "company", "location",
+                "date_posted", "url", "url_direct", "snippet"]
+NEW_FIELDS = ["key", "sources", "title", "company", "location", "date_posted", "url", "url_direct", "snippet"]
+
+errors: list[str] = []
+
+
+def log_error(where: str, exc: BaseException | str) -> None:
+    msg = f"[{where}] {exc if isinstance(exc, str) else repr(exc)}"
+    errors.append(msg)
+    print("ERREUR", msg, file=sys.stderr)
+
+
+# ---------------------------------------------------------------- utilitaires
+
+def norm(s: str | None) -> str:
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(limited|ltd|inc|llc|plc|co|corp|corporation|group|holdings?|pte|sa|ag|gmbh)\b", " ", s)
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def city_of(location: str | None) -> str:
+    loc = norm(location)
+    for city in ["hong kong", "singapore", "shanghai", "shenzhen", "beijing", "guangzhou", "taipei",
+                 "seoul", "tokyo", "remote"]:
+        if city in loc:
+            return city
+    return loc.split(" ")[0] if loc else ""
+
+
+def offer_key(company: str, title: str, location: str) -> str:
+    raw = f"{norm(company)}|{norm(title)}|{city_of(location)}"
+    return hashlib.sha1(raw.encode()).hexdigest()[:16]
+
+
+def clean_text(s: str | None, n: int = SNIPPET_LEN) -> str:
+    s = re.sub(r"<[^>]+>", " ", str(s or ""))
+    s = re.sub(r"[#*_`>\[\]]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:n]
+
+
+def location_ok(location: str, keywords: list[str]) -> bool:
+    loc = " " + norm(location) + " "
+    for kw in keywords:
+        k = norm(kw)
+        if k and f" {k} " in loc:
+            return True
+    return False
+
+
+def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30):
+    for attempt in range(3):
+        try:
+            if method == "POST":
+                r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout)
+            else:
+                r = requests.get(url, headers=UA, timeout=timeout)
+            if r.status_code == 404:
+                raise FileNotFoundError(f"404 {url}")
+            if r.status_code == 429:
+                time.sleep(10 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
+        except FileNotFoundError:
+            raise
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3)
+    raise RuntimeError(f"échec après 3 essais : {url}")
+
+
+def make_offer(source: str, title, company, location, url, url_direct="", date_posted="", description="") -> dict:
+    return {
+        "source": source,
+        "title": clean_text(title, 200),
+        "company": clean_text(company, 120),
+        "location": clean_text(location, 120),
+        "url": str(url or ""),
+        "url_direct": str(url_direct or ""),
+        "date_posted": (re.search(r"\d{4}-\d{2}-\d{2}", str(date_posted or "")) or [""])[0],
+        "snippet": clean_text(description),
+    }
+
+
+# ---------------------------------------------------------------- découverte des outils de recrutement
+
+ATS_PATTERNS = [
+    ("greenhouse", re.compile(r"(?:job-)?boards(?:\.eu)?\.greenhouse\.io/(?:embed/job_board\?for=)?([\w-]+)", re.I)),
+    ("lever", re.compile(r"jobs\.(?:eu\.)?lever\.co/([\w.-]+)", re.I)),
+    ("ashby", re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)", re.I)),
+    ("smartrecruiters", re.compile(r"(?:jobs|careers)\.smartrecruiters\.com/([\w-]+)", re.I)),
+]
+WORKDAY_RE = re.compile(r"https?://([\w-]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([\w-]+)", re.I)
+IGNORED_SLUGS = {"embed", "v1", "jobs", "job", "careers", "search"}
+
+
+def detect_ats(url: str) -> dict | None:
+    if not url:
+        return None
+    m = WORKDAY_RE.search(url)
+    if m:
+        tenant, wd, site = m.group(1), m.group(2), m.group(3)
+        if site.lower() not in {"wday", "job", "jobs"}:  # « Careers » est un nom de site Workday valide
+            return {"ats": "workday", "host": f"{tenant}.{wd}.myworkdayjobs.com", "tenant": tenant, "site": site}
+    for ats, rx in ATS_PATTERNS:
+        m = rx.search(url)
+        if m and m.group(1).lower() not in IGNORED_SLUGS:
+            return {"ats": ats, "slug": m.group(1)}
+    return None
+
+
+def employer_id(e: dict) -> str:
+    if e["ats"] == "workday":
+        return f"workday:{e['host']}/{e['site']}".lower()
+    return f"{e['ats']}:{e['slug']}".lower()
+
+
+# ---------------------------------------------------------------- sources
+
+def from_jobspy(cfg: dict) -> list[dict]:
+    from jobspy import scrape_jobs  # import tardif : la lib est lourde
+
+    out = []
+    failures = {s: 0 for s in cfg["sites"]}   # coupe-circuit : un site qui bloque est abandonné pour la nuit
+    for zone in cfg["zones"]:
+        for term in cfg["terms"]:
+            for site in cfg["sites"]:
+                if failures[site] >= 3:
+                    continue
+                try:
+                    df = scrape_jobs(
+                        site_name=[site],
+                        search_term=term,
+                        location=zone["location"],
+                        country_indeed=zone.get("indeed_country", "usa"),
+                        results_wanted=cfg.get("results_per_search", 100),
+                        hours_old=cfg.get("hours_old", 72),
+                        description_format="markdown",
+                        verbose=0,
+                    )
+                except Exception as exc:  # un site bloqué ne doit pas arrêter la collecte
+                    failures[site] += 1
+                    log_error(f"jobspy {site} '{term}' {zone['location']}", exc)
+                    if failures[site] == 3:
+                        log_error(f"jobspy {site}", "3 échecs consécutifs : site abandonné pour cette nuit")
+                    continue
+                failures[site] = 0
+                for row in df.to_dict("records"):
+                    out.append(make_offer(
+                        f"jobspy:{site}", row.get("title"), row.get("company"), row.get("location"),
+                        row.get("job_url"), row.get("job_url_direct") or "", row.get("date_posted") or "",
+                        row.get("description") or "",
+                    ))
+                time.sleep(6 if site == "linkedin" else 2)
+    return out
+
+
+def from_greenhouse(slug: str) -> list[dict]:
+    data = get_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true")
+    company = slug
+    out = []
+    for j in data.get("jobs", []):
+        company = j.get("company_name") or company
+        out.append(make_offer("ats:greenhouse", j.get("title"), company, (j.get("location") or {}).get("name"),
+                              j.get("absolute_url"), j.get("absolute_url"), j.get("updated_at") or "",
+                              j.get("content") or ""))
+    return out
+
+
+def from_lever(slug: str) -> list[dict]:
+    data = get_json(f"https://api.lever.co/v0/postings/{slug}?mode=json")
+    out = []
+    for j in data if isinstance(data, list) else []:
+        cats = j.get("categories") or {}
+        created = j.get("createdAt")
+        date = dt.datetime.utcfromtimestamp(created / 1000).date().isoformat() if created else ""
+        out.append(make_offer("ats:lever", j.get("text"), slug, cats.get("location") or ", ".join(cats.get("allLocations") or []),
+                              j.get("hostedUrl"), j.get("applyUrl") or j.get("hostedUrl"), date,
+                              j.get("descriptionPlain") or ""))
+    return out
+
+
+def from_ashby(slug: str) -> list[dict]:
+    data = get_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false")
+    out = []
+    for j in data.get("jobs", []):
+        locs = [j.get("location") or ""] + [s.get("location", "") for s in (j.get("secondaryLocations") or [])]
+        out.append(make_offer("ats:ashby", j.get("title"), slug, " / ".join(filter(None, locs)),
+                              j.get("jobUrl"), j.get("applyUrl") or j.get("jobUrl"), j.get("publishedAt") or "",
+                              j.get("descriptionPlain") or ""))
+    return out
+
+
+def from_smartrecruiters(slug: str) -> list[dict]:
+    out, offset = [], 0
+    while offset < 1000:
+        data = get_json(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100&offset={offset}")
+        content = data.get("content", [])
+        for j in content:
+            loc = j.get("location") or {}
+            out.append(make_offer("ats:smartrecruiters", j.get("name"), (j.get("company") or {}).get("name") or slug,
+                                  ", ".join(filter(None, [loc.get("city"), loc.get("country")])),
+                                  f"https://jobs.smartrecruiters.com/{slug}/{j.get('id')}",
+                                  f"https://jobs.smartrecruiters.com/{slug}/{j.get('id')}", j.get("releasedDate") or ""))
+        if len(content) < 100:
+            break
+        offset += 100
+    return out
+
+
+def from_workday(e: dict) -> list[dict]:
+    base = f"https://{e['host']}/wday/cxs/{e['tenant']}/{e['site']}/jobs"
+    out = []
+    for term in ["intern", "internship", "graduate"]:
+        offset = 0
+        while offset < 200:
+            data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term})
+            posts = data.get("jobPostings", [])
+            for j in posts:
+                path = j.get("externalPath") or ""
+                url = f"https://{e['host']}/{e['site']}{path}"
+                out.append(make_offer("ats:workday", j.get("title"), e.get("name") or e["tenant"],
+                                      j.get("locationsText"), url, url, j.get("postedOn") or ""))
+            if len(posts) < 20:
+                break
+            offset += 20
+    return out
+
+
+ATS_FETCHERS = {
+    "greenhouse": lambda e: from_greenhouse(e["slug"]),
+    "lever": lambda e: from_lever(e["slug"]),
+    "ashby": lambda e: from_ashby(e["slug"]),
+    "smartrecruiters": lambda e: from_smartrecruiters(e["slug"]),
+    "workday": from_workday,
+}
+
+
+def from_employers(employers: list[dict]) -> list[dict]:
+    out = []
+    for e in employers:
+        if not e.get("active", True):
+            continue
+        try:
+            jobs = ATS_FETCHERS[e["ats"]](e)
+            e["fail_count"] = 0
+            e["last_ok"] = dt.date.today().isoformat()
+            if e.get("name"):
+                for j in jobs:
+                    if not j["company"] or j["company"].lower() == (e.get("slug") or "").lower():
+                        j["company"] = e["name"]
+            out.extend(jobs)
+        except Exception as exc:
+            e["fail_count"] = int(e.get("fail_count", 0)) + 1
+            if e["fail_count"] >= 3:
+                e["active"] = False
+            log_error(f"employeur {employer_id(e)}", exc)
+        time.sleep(1)
+    return out
+
+
+def from_mycareersfuture(cfg: dict) -> list[dict]:
+    out = []
+    for term in cfg.get("terms", ["intern"]):
+        for page in range(cfg.get("max_pages", 5)):
+            try:
+                data = get_json(f"https://api.mycareersfuture.gov.sg/v2/jobs?search={term}&limit=100&page={page}&sortBy=new_posting_date")
+            except Exception as exc:
+                log_error(f"mycareersfuture '{term}' p{page}", exc)
+                break
+            results = data.get("results", [])
+            for j in results:
+                meta = j.get("metadata") or {}
+                company = (j.get("postedCompany") or {}).get("name") or ""
+                url = meta.get("jobDetailsUrl") or f"https://www.mycareersfuture.gov.sg/job/{j.get('uuid', '')}"
+                out.append(make_offer("mycareersfuture", j.get("title"), company, "Singapore", url, url,
+                                      meta.get("newPostingDate") or meta.get("createdAt") or "",
+                                      j.get("description") or ""))
+            if len(results) < 100:
+                break
+            time.sleep(1)
+    return out
+
+
+# ---------------------------------------------------------------- pipeline
+
+def read_csv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def run(skip_jobspy: bool = False) -> dict:
+    cfg = yaml.safe_load((CONFIG / "searches.yaml").read_text(encoding="utf-8"))
+    emp_cfg = yaml.safe_load((CONFIG / "employers.yaml").read_text(encoding="utf-8")) or {}
+    employers: list[dict] = emp_cfg.get("employers") or []
+    known_emp = {employer_id(e) for e in employers}
+
+    title_ok = re.compile(cfg["title_must_match"])
+    title_bad = re.compile(cfg["title_exclude"])
+    loc_kw = cfg["location_keywords"]
+
+    raw: list[dict] = []
+    if not skip_jobspy:
+        raw += from_jobspy(cfg)
+
+    # Découverte : nouveaux employeurs à partir des liens directs JobSpy (avant de lire les sites carrière)
+    discovered = 0
+    for o in raw:
+        ats = detect_ats(o.get("url_direct") or o.get("url"))
+        if ats and employer_id(ats) not in known_emp:
+            ats.update({"name": o["company"], "added": dt.date.today().isoformat(), "via": "auto", "active": True})
+            employers.append(ats)
+            known_emp.add(employer_id(ats))
+            discovered += 1
+
+    raw += from_employers(employers)
+    if (cfg.get("mycareersfuture") or {}).get("enabled"):
+        raw += from_mycareersfuture(cfg["mycareersfuture"])
+
+    # Filtrage : titre de stage, pas de poste senior ; zone vérifiée pour les sources non géolocalisées
+    kept = []
+    for o in raw:
+        if not o["title"] or not title_ok.search(o["title"]) or title_bad.search(o["title"]):
+            continue
+        if not o["source"].startswith("jobspy") and not location_ok(o["location"], loc_kw):
+            continue
+        o["key"] = offer_key(o["company"], o["title"], o["location"])
+        kept.append(o)
+
+    # Regroupement par offre (une offre vue par plusieurs sources = une ligne)
+    merged: dict[str, dict] = {}
+    for o in kept:
+        m = merged.get(o["key"])
+        if m is None:
+            m = dict(o)
+            m["sources"] = {o["source"]}
+            merged[o["key"]] = m
+        else:
+            m["sources"].add(o["source"])
+            for f in ("url_direct", "date_posted", "snippet"):
+                if not m.get(f) and o.get(f):
+                    m[f] = o[f]
+            # un lien direct vers le site de l'entreprise vaut mieux qu'un lien d'agrégateur
+            if m["url"].find("linkedin.com") >= 0 and o["source"].startswith("ats:"):
+                m["url"] = o["url"]
+
+    # Fusion avec l'historique
+    today = dt.date.today().isoformat()
+    history = {r["key"]: r for r in read_csv(DATA / "offers.csv")}
+    seen_urls = {r["url"] for r in history.values() if r.get("url")}
+    new_rows = []
+    for key, m in merged.items():
+        srcs = sorted(m["sources"])
+        if key in history:
+            h = history[key]
+            h["last_seen"] = today
+            h["sources"] = ";".join(sorted(set(filter(None, h["sources"].split(";"))) | set(srcs)))
+            for f in ("url_direct", "date_posted", "snippet"):
+                if not h.get(f) and m.get(f):
+                    h[f] = m[f]
+            continue
+        if m["url"] and m["url"] in seen_urls:
+            continue
+        row = {**m, "sources": ";".join(srcs), "first_seen": today, "last_seen": today}
+        history[key] = row
+        new_rows.append(row)
+
+    write_csv(DATA / "offers.csv", sorted(history.values(), key=lambda r: (r["first_seen"], r["company"])), OFFER_FIELDS)
+    write_csv(DATA / "new" / f"{today}.csv", new_rows, NEW_FIELDS)
+
+    # Couverture : ce que chaque source apporte
+    stats: dict[str, dict] = {}
+    new_keys = {r["key"] for r in new_rows}
+    for key, m in merged.items():
+        for s in m["sources"]:
+            st = stats.setdefault(s, {"found": 0, "new": 0, "only_here": 0})
+            st["found"] += 1
+            st["new"] += key in new_keys
+            st["only_here"] += len(m["sources"]) == 1
+    cov_path = DATA / "coverage.csv"
+    cov = read_csv(cov_path)
+    for s, st in sorted(stats.items()):
+        cov.append({"date": today, "source": s, **st})
+    cov.append({"date": today, "source": "TOTAL", "found": len(merged), "new": len(new_rows),
+                "only_here": f"employeurs_suivis={sum(1 for e in employers if e.get('active', True))};decouverts={discovered}"})
+    write_csv(cov_path, cov, ["date", "source", "found", "new", "only_here"])
+
+    (CONFIG / "employers.yaml").write_text(
+        (CONFIG / "employers.yaml").read_text(encoding="utf-8").split("employers:")[0]
+        + yaml.safe_dump({"employers": employers}, allow_unicode=True, sort_keys=False, width=200),
+        encoding="utf-8")
+    (DATA / "errors.log").write_text("\n".join(errors) + ("\n" if errors else ""), encoding="utf-8")
+
+    summary = {"date": today, "brut": len(raw), "retenues_apres_filtre": len(kept), "offres_distinctes": len(merged),
+               "nouvelles": len(new_rows), "employeurs_decouverts": discovered, "erreurs": len(errors)}
+    print(json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
+if __name__ == "__main__":
+    try:
+        run(skip_jobspy="--no-jobspy" in sys.argv)
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

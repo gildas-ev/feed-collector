@@ -1,0 +1,43 @@
+# Recherches lancées chaque nuit via JobSpy (LinkedIn, Indeed, Glassdoor : pages publiques, sans connexion).
+# Chaque terme est croisé avec chaque zone. Garder les termes courts : JobSpy n'exploite pas bien les requêtes booléennes longues.
+
+hours_old: 72            # offres publiées depuis 3 jours (la collecte tourne chaque nuit, le recouvrement évite les trous)
+results_per_search: 100  # par site et par recherche
+
+sites: [linkedin, indeed, glassdoor]
+
+terms:
+  - machine learning intern
+  - computer vision intern
+  - AI research intern
+  - deep learning intern
+  - data science intern
+  - data engineer intern
+  - data analyst intern
+  - quantitative intern
+  - quant research intern
+  - trading intern
+  - risk intern
+  - off-cycle internship
+  - technology intern bank
+  - software engineer intern AI
+
+zones:
+  - {location: "Hong Kong", indeed_country: "hong kong"}
+  - {location: "Singapore", indeed_country: "singapore"}
+  - {location: "Shanghai, China", indeed_country: "china"}
+  - {location: "Shenzhen, China", indeed_country: "china"}
+  - {location: "Taipei, Taiwan", indeed_country: "taiwan"}
+  - {location: "Seoul, South Korea", indeed_country: "south korea"}
+  - {location: "Tokyo, Japan", indeed_country: "japan"}
+
+# Filtres appliqués à toutes les sources (y compris les sites carrière lus directement)
+title_must_match: '(?i)\b(intern|interns|internship|internships|stagiaire|trainee|off[- ]cycle|placement|student researcher|working student|co-?op)\b|实习|インターン|인턴'
+title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager)\b'
+location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, shenzhen, guangzhou, beijing, taipei, taiwan, seoul, korea, tokyo, japan, "apac", "asia"]
+
+# MyCareersFuture (portail public de l'emploi à Singapour)
+mycareersfuture:
+  enabled: true
+  terms: [intern, internship]
+  max_pages: 5
