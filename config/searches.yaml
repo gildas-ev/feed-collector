@@ -23,6 +23,28 @@ terms:
   - technology intern bank
   - software engineer intern AI
 
+# Zones prioritaires : les recherches vides (souvent un blocage LinkedIn) y sont relancées lentement en fin de collecte
+priority_zones: ["Hong Kong"]
+
+# Google Jobs (agrège JobsDB, CTgoodjobs, sites carrière) : zones prioritaires seulement
+google_zones: ["Hong Kong", "Singapore"]
+google_terms:
+  - machine learning intern
+  - AI intern
+  - data science intern
+  - data analyst intern
+  - quantitative intern
+  - off-cycle intern
+  - research intern
+  - software engineer intern
+  - technology intern
+
+# JobsDB Hong Kong (premier site d'emploi local)
+jobsdb:
+  enabled: true
+  terms: [intern, internship, "off-cycle", "summer intern 2027", "spring intern"]
+  max_pages: 5
+
 zones:
   - {location: "Hong Kong", indeed_country: "hong kong"}
   - {location: "Singapore", indeed_country: "singapore"}

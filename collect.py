@@ -181,6 +181,8 @@ def from_jobspy(cfg: dict) -> list[dict]:
     out = []
     failures = {s: 0 for s in sites}   # coupe-circuit : un site qui bloque est abandonné pour la nuit
     empties = {s: 0 for s in sites}
+    priority = [z.lower() for z in cfg.get("priority_zones", [])]
+    retry: list[tuple[str, str, dict]] = []   # (site, terme, zone) vides pour une zone prioritaire
     for zone in cfg["zones"]:
         for term in cfg["terms"]:
             for site in sites:
@@ -205,6 +207,8 @@ def from_jobspy(cfg: dict) -> list[dict]:
                         log_error(f"jobspy {site}", "3 échecs consécutifs : site abandonné pour cette nuit")
                     continue
                 failures[site] = 0
+                if df.empty and zone["location"].lower() in priority:
+                    retry.append((site, term, zone))
                 # JobSpy n'émet pas d'exception sur un blocage : il renvoie une liste vide.
                 empties[site] = empties[site] + 1 if df.empty else 0
                 if empties[site] == 8:
@@ -216,6 +220,40 @@ def from_jobspy(cfg: dict) -> list[dict]:
                         row.get("description") or "",
                     ))
                 time.sleep(6 if site == "linkedin" else 2)
+
+    # Rattrapage : LinkedIn bloque par vagues ; on relance lentement les recherches vides des zones prioritaires.
+    for site, term, zone in retry:
+        time.sleep(45)
+        try:
+            df = scrape_jobs(site_name=[site], search_term=term, location=zone["location"],
+                             country_indeed=zone.get("indeed_country", "usa"),
+                             results_wanted=cfg.get("results_per_search", 100), hours_old=cfg.get("hours_old", 72),
+                             description_format="markdown",
+                             proxies=[proxy] if (proxy and site == "linkedin") else None, verbose=0)
+        except Exception as exc:
+            log_error(f"rattrapage {site} '{term}' {zone['location']}", exc)
+            continue
+        for row in df.to_dict("records"):
+            out.append(make_offer(f"jobspy:{site}", row.get("title"), row.get("company"), row.get("location"),
+                                  row.get("job_url"), row.get("job_url_direct") or "", row.get("date_posted") or "",
+                                  row.get("description") or ""))
+    if retry:
+        log_error("rattrapage", f"{len(retry)} recherches vides relancées pour les zones prioritaires")
+
+    # Google Jobs (agrège JobsDB, CTgoodjobs, sites carrière…) pour les zones prioritaires
+    for zone in cfg.get("google_zones", []):
+        for term in cfg.get("google_terms", []):
+            try:
+                df = scrape_jobs(site_name=["google"], google_search_term=f"{term} jobs in {zone} since 3 days ago",
+                                 results_wanted=60, description_format="markdown", verbose=0)
+            except Exception as exc:
+                log_error(f"google '{term}' {zone}", exc)
+                continue
+            for row in df.to_dict("records"):
+                out.append(make_offer("jobspy:google", row.get("title"), row.get("company"), row.get("location") or zone,
+                                      row.get("job_url"), row.get("job_url_direct") or "", row.get("date_posted") or "",
+                                      row.get("description") or ""))
+            time.sleep(5)
     return out
 
 
@@ -348,6 +386,30 @@ def from_mycareersfuture(cfg: dict) -> list[dict]:
     return out
 
 
+def from_jobsdb(cfg: dict) -> list[dict]:
+    out = []
+    for term in cfg.get("terms", ["intern"]):
+        for page in range(1, cfg.get("max_pages", 5) + 1):
+            url = ("https://hk.jobsdb.com/api/jobsearch/v5/search?siteKey=HK-Main&sourcesystem=houston&locale=en-HK"
+                   f"&pageSize=100&page={page}&keywords={requests.utils.quote(term)}&sortmode=ListedDate")
+            try:
+                data = get_json(url)
+            except Exception as exc:
+                log_error(f"jobsdb '{term}' p{page}", exc)
+                break
+            jobs = data.get("data") or []
+            for j in jobs:
+                locs = j.get("locations") or [{}]
+                jid = j.get("id") or ""
+                out.append(make_offer("jobsdb", j.get("title"), (j.get("advertiser") or {}).get("description") or j.get("companyName"),
+                                      (locs[0] or {}).get("label") or "Hong Kong", f"https://hk.jobsdb.com/job/{jid}", "",
+                                      j.get("listingDate") or "", j.get("teaser") or ""))
+            if len(jobs) < 100:
+                break
+            time.sleep(2)
+    return out
+
+
 # ---------------------------------------------------------------- pipeline
 
 def read_csv(path: Path) -> list[dict]:
@@ -392,6 +454,8 @@ def run(skip_jobspy: bool = False) -> dict:
             discovered += 1
 
     raw += from_employers(employers)
+    if (cfg.get("jobsdb") or {}).get("enabled"):
+        raw += from_jobsdb(cfg["jobsdb"])
     if (cfg.get("mycareersfuture") or {}).get("enabled"):
         raw += from_mycareersfuture(cfg["mycareersfuture"])
 
