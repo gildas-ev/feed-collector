@@ -1,4 +1,5 @@
 """Test hors ligne : toutes les sources sont simulées. Lancer avec : python tests/test_offline.py"""
+import os
 import shutil
 import sys
 import tempfile
@@ -17,9 +18,12 @@ collect.CONFIG, collect.DATA = tmp / "config", tmp / "data"
 # --- JobSpy simulé
 import jobspy  # noqa: E402
 
+PROXIES_SEEN = {}
+
 def fake_scrape(site_name, search_term, location, **kw):
-    if site_name == ["glassdoor"]:
-        raise RuntimeError("glassdoor bloqué")
+    PROXIES_SEEN[site_name[0]] = kw.get("proxies")
+    if site_name == ["indeed"] and "Seoul" in location:
+        raise RuntimeError("indeed bloqué")
     if search_term != "machine learning intern" or "Hong Kong" not in location:
         return pd.DataFrame()
     return pd.DataFrame([
@@ -63,7 +67,9 @@ def fake_get_json(url, method="GET", payload=None, timeout=30):
 collect.get_json = fake_get_json
 collect.time.sleep = lambda s: None
 
+os.environ["PROXY_URL"] = "http://u:p@proxy.example:8000"
 s1 = collect.run()
+assert PROXIES_SEEN["linkedin"] == ["http://u:p@proxy.example:8000"] and PROXIES_SEEN["indeed"] is None, PROXIES_SEEN
 offers = collect.read_csv(tmp / "data" / "offers.csv")
 titles = sorted((o["company"], o["title"], o["location"]) for o in offers)
 print("Offres :", *titles, sep="\n  ")
@@ -80,11 +86,14 @@ quant = [o for o in offers if "Quant" in o["title"]]
 assert len(quant) == 1 and "ats:workday" in quant[0]["sources"], quant
 assert any(o["company"].startswith("Gamma") for o in offers), "MyCareersFuture absent"
 assert len(ml[0]["snippet"]) <= collect.SNIPPET_LEN and "**" not in ml[0]["snippet"]
-assert any("glassdoor" in e for e in collect.errors) and "abandonné" in "\n".join(collect.errors)
+assert any("indeed" in e for e in collect.errors)
 
-# Deuxième passage le même jour : aucune nouvelle offre
+# Deuxième passage le même jour, sans proxy : LinkedIn ignoré, aucune nouvelle offre
 collect.errors.clear()
+del os.environ["PROXY_URL"]
+PROXIES_SEEN.clear()
 s2 = collect.run()
+assert "linkedin" not in PROXIES_SEEN and any("PROXY_URL" in e for e in collect.errors)
 assert s2["nouvelles"] == 0, s2
 cov = collect.read_csv(tmp / "data" / "coverage.csv")
 print("Couverture :", *[(c["date"], c["source"], c["found"], c["new"], c["only_here"]) for c in cov], sep="\n  ")

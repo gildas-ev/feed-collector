@@ -1,10 +1,11 @@
 # Recherches lancées chaque nuit via JobSpy (LinkedIn, Indeed, Glassdoor : pages publiques, sans connexion).
 # Chaque terme est croisé avec chaque zone. Garder les termes courts : JobSpy n'exploite pas bien les requêtes booléennes longues.
 
-hours_old: 72            # offres publiées depuis 3 jours (la collecte tourne chaque nuit, le recouvrement évite les trous)
+hours_old: 48            # offres publiées depuis 2 jours (collecte quotidienne, un jour de recouvrement)
 results_per_search: 100  # par site et par recherche
 
-sites: [linkedin, indeed, glassdoor]
+sites: [linkedin, indeed]   # Glassdoor retiré : bloque GitHub et couvre mal l'Asie
+linkedin_requires_proxy: true   # LinkedIn n'est interrogé que si le secret PROXY_URL existe
 
 terms:
   - machine learning intern

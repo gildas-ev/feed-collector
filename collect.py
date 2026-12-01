@@ -33,7 +33,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config"
 DATA = ROOT / "data"
-UA = {"User-Agent": "Mozilla/5.0 (veille-stages; personal job search)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "Accept": "application/json", "Accept-Language": "en-US,en;q=0.9"}
+
+
+class RateLimited(Exception):
+    """Le site limite le débit (429) : erreur passagère, l'employeur n'est pas compté en échec."""
 SNIPPET_LEN = 600
 
 OFFER_FIELDS = ["key", "first_seen", "last_seen", "sources", "title", "company", "location",
@@ -88,6 +93,7 @@ def location_ok(location: str, keywords: list[str]) -> bool:
 
 
 def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30):
+    last = ""
     for attempt in range(3):
         try:
             if method == "POST":
@@ -97,17 +103,22 @@ def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout
             if r.status_code == 404:
                 raise FileNotFoundError(f"404 {url}")
             if r.status_code == 429:
-                time.sleep(10 * (attempt + 1))
+                last = "429"
+                time.sleep(15 * (attempt + 1))
                 continue
-            r.raise_for_status()
+            if r.status_code >= 400:
+                raise RuntimeError(f"HTTP {r.status_code} {url} : {r.text[:150]!r}")
             return r.json()
-        except FileNotFoundError:
+        except (FileNotFoundError, RuntimeError):
             raise
-        except Exception:
+        except Exception as exc:
+            last = repr(exc)
             if attempt == 2:
                 raise
             time.sleep(3)
-    raise RuntimeError(f"échec après 3 essais : {url}")
+    if last == "429":
+        raise RateLimited(f"429 répété {url}")
+    raise RuntimeError(f"échec après 3 essais ({last}) : {url}")
 
 
 def make_offer(source: str, title, company, location, url, url_direct="", date_posted="", description="") -> dict:
@@ -159,14 +170,21 @@ def employer_id(e: dict) -> str:
 # ---------------------------------------------------------------- sources
 
 def from_jobspy(cfg: dict) -> list[dict]:
+    import os
     from jobspy import scrape_jobs  # import tardif : la lib est lourde
 
+    proxy = os.environ.get("PROXY_URL", "").strip()
+    sites = list(cfg["sites"])
+    if "linkedin" in sites and not proxy and cfg.get("linkedin_requires_proxy", True):
+        sites.remove("linkedin")
+        log_error("jobspy linkedin", "ignoré : pas de PROXY_URL (LinkedIn bloque les serveurs GitHub)")
     out = []
-    failures = {s: 0 for s in cfg["sites"]}   # coupe-circuit : un site qui bloque est abandonné pour la nuit
+    failures = {s: 0 for s in sites}   # coupe-circuit : un site qui bloque est abandonné pour la nuit
+    empties = {s: 0 for s in sites}
     for zone in cfg["zones"]:
         for term in cfg["terms"]:
-            for site in cfg["sites"]:
-                if failures[site] >= 3:
+            for site in sites:
+                if failures[site] >= 3 or empties[site] >= 8:
                     continue
                 try:
                     df = scrape_jobs(
@@ -177,6 +195,7 @@ def from_jobspy(cfg: dict) -> list[dict]:
                         results_wanted=cfg.get("results_per_search", 100),
                         hours_old=cfg.get("hours_old", 72),
                         description_format="markdown",
+                        proxies=[proxy] if (proxy and site == "linkedin") else None,
                         verbose=0,
                     )
                 except Exception as exc:  # un site bloqué ne doit pas arrêter la collecte
@@ -186,6 +205,10 @@ def from_jobspy(cfg: dict) -> list[dict]:
                         log_error(f"jobspy {site}", "3 échecs consécutifs : site abandonné pour cette nuit")
                     continue
                 failures[site] = 0
+                # JobSpy n'émet pas d'exception sur un blocage : il renvoie une liste vide.
+                empties[site] = empties[site] + 1 if df.empty else 0
+                if empties[site] == 8:
+                    log_error(f"jobspy {site}", "8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit")
                 for row in df.to_dict("records"):
                     out.append(make_offer(
                         f"jobspy:{site}", row.get("title"), row.get("company"), row.get("location"),
@@ -252,7 +275,7 @@ def from_smartrecruiters(slug: str) -> list[dict]:
 def from_workday(e: dict) -> list[dict]:
     base = f"https://{e['host']}/wday/cxs/{e['tenant']}/{e['site']}/jobs"
     out = []
-    for term in ["intern", "internship", "graduate"]:
+    for term in ["intern"]:
         offset = 0
         while offset < 200:
             data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term})
@@ -291,6 +314,8 @@ def from_employers(employers: list[dict]) -> list[dict]:
                     if not j["company"] or j["company"].lower() == (e.get("slug") or "").lower():
                         j["company"] = e["name"]
             out.extend(jobs)
+        except RateLimited as exc:
+            log_error(f"employeur {employer_id(e)} (limité, réessai demain)", exc)
         except Exception as exc:
             e["fail_count"] = int(e.get("fail_count", 0)) + 1
             if e["fail_count"] >= 3:
