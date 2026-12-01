@@ -64,6 +64,9 @@ title_rescue: '(?i)research|data|\bai\b|\bml\b|machine|quant|engineer|software|d
 
 location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, shenzhen, guangzhou, beijing, taipei, taiwan, seoul, korea, tokyo, japan, "apac", "asia"]
 
+# Sources généralistes très bruitées : seuls les titres contenant un mot de title_rescue sont gardés
+require_relevant_title_for: [mycareersfuture]
+
 # MyCareersFuture (portail public de l'emploi à Singapour)
 mycareersfuture:
   enabled: true

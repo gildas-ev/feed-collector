@@ -183,10 +183,12 @@ def from_jobspy(cfg: dict) -> list[dict]:
     empties = {s: 0 for s in sites}
     priority = [z.lower() for z in cfg.get("priority_zones", [])]
     retry: list[tuple[str, str, dict]] = []   # (site, terme, zone) vides pour une zone prioritaire
-    for zone in cfg["zones"]:
+    zones = sorted(cfg["zones"], key=lambda z: z["location"].lower() in priority)  # zones prioritaires en dernier : LinkedIn bloque surtout au démarrage
+    for zone in zones:
         for term in cfg["terms"]:
             for site in sites:
-                if failures[site] >= 3 or empties[site] >= 8:
+                is_prio = zone["location"].lower() in priority
+                if failures[site] >= 3 or (empties[site] >= 8 and not is_prio):
                     continue
                 try:
                     df = scrape_jobs(
@@ -198,6 +200,8 @@ def from_jobspy(cfg: dict) -> list[dict]:
                         hours_old=cfg.get("hours_old", 72),
                         description_format="markdown",
                         proxies=[proxy] if (proxy and site == "linkedin") else None,
+                        # descriptions complètes LinkedIn seulement avec proxy et pour les zones prioritaires (coûte des requêtes)
+                        linkedin_fetch_description=bool(proxy and site == "linkedin" and zone["location"].lower() in priority),
                         verbose=0,
                     )
                 except Exception as exc:  # un site bloqué ne doit pas arrêter la collecte
@@ -467,7 +471,9 @@ def run(skip_jobspy: bool = False) -> dict:
         if not o["source"].startswith("jobspy") and not location_ok(o["location"], loc_kw):
             continue
         o["key"] = offer_key(o["company"], o["title"], o["location"])
-        if title_off and title_off.search(o["title"]) and not (title_rescue and title_rescue.search(o["title"])):
+        generic = o["source"] in cfg.get("require_relevant_title_for", [])
+        if (title_off and title_off.search(o["title"]) and not (title_rescue and title_rescue.search(o["title"]))) \
+                or (generic and title_rescue and not title_rescue.search(o["title"])):
             excluded.append(o)
             continue
         kept.append(o)
