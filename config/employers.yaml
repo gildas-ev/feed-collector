@@ -71,4 +71,5 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 0
+  last_ok: '2026-12-01'

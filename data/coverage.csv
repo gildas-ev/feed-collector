@@ -4,3 +4,9 @@ date,source,found,new,only_here
 2026-12-01,jobspy:linkedin,382,382,368
 2026-12-01,mycareersfuture,416,416,410
 2026-12-01,TOTAL,852,852,employeurs_suivis=7;decouverts=7
+2026-12-01,ats:smartrecruiters,4,0,2
+2026-12-01,ats:workday,2,2,2
+2026-12-01,jobspy:indeed,43,0,27
+2026-12-01,jobspy:linkedin,200,23,189
+2026-12-01,mycareersfuture,101,0,97
+2026-12-01,TOTAL,333,25,employeurs_suivis=7;decouverts=0
