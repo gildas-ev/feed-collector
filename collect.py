@@ -244,7 +244,6 @@ def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
 
 
 def from_jobspy(cfg: dict) -> list[dict]:
-    import os
     from jobspy import scrape_jobs  # import tardif : la lib est lourde
 
     proxy = os.environ.get("PROXY_URL", "").strip()
@@ -516,7 +515,6 @@ def run(skip_jobspy: bool = False) -> dict:
     title_rescue = re.compile(cfg["title_rescue"]) if cfg.get("title_rescue") else None
     loc_kw = cfg["location_keywords"]
 
-    import os
     raw: list[dict] = []
     if not skip_jobspy:
         if "linkedin" in cfg["sites"]:
