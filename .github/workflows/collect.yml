@@ -3,7 +3,12 @@ name: Collecte des offres
 on:
   schedule:
     - cron: "15 22 * * *"   # 23h15 à Paris (heure d'hiver), avant le tri par Claude à 3h30
-  workflow_dispatch: {}     # lancement manuel depuis l'onglet Actions
+  workflow_dispatch:        # lancement manuel depuis l'onglet Actions
+    inputs:
+      hours_old:
+        description: "Ancienneté max des offres en heures (vide = réglage normal ; 720 = rattrapage 30 jours)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +32,7 @@ jobs:
         run: python collect.py
         env:
           PROXY_URL: ${{ secrets.PROXY_URL }}
+          HOURS_OLD: ${{ inputs.hours_old }}
       - name: Enregistrer les résultats
         run: |
           git config user.name "veille-bot"

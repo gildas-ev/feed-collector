@@ -504,6 +504,8 @@ def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
 
 def run(skip_jobspy: bool = False) -> dict:
     cfg = yaml.safe_load((CONFIG / "searches.yaml").read_text(encoding="utf-8"))
+    if os.environ.get("HOURS_OLD", "").strip():   # rattrapage ponctuel (ex. 720 = 30 jours), lancé à la main
+        cfg["hours_old"] = int(os.environ["HOURS_OLD"])
     emp_cfg = yaml.safe_load((CONFIG / "employers.yaml").read_text(encoding="utf-8")) or {}
     employers: list[dict] = emp_cfg.get("employers") or []
     known_emp = {employer_id(e) for e in employers}
