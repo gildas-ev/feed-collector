@@ -591,7 +591,10 @@ def run(skip_jobspy: bool = False) -> dict:
         new_rows.append(row)
 
     write_csv(DATA / "offers.csv", sorted(history.values(), key=lambda r: (r["first_seen"], r["company"])), OFFER_FIELDS)
-    write_csv(DATA / "new" / f"{today}.csv", new_rows, NEW_FIELDS)
+    # plusieurs collectes le même jour : on complète le fichier du jour au lieu de l'écraser
+    day_file = DATA / "new" / f"{today}.csv"
+    previous = [r for r in read_csv(day_file) if r.get("key") not in {n["key"] for n in new_rows}]
+    write_csv(day_file, previous + new_rows, NEW_FIELDS)
     ex_seen = {}
     for o in excluded:
         ex_seen.setdefault(o["key"], o)
