@@ -5,7 +5,7 @@ hours_old: 48            # offres publiées depuis 2 jours (collecte quotidienne
 results_per_search: 100  # par site et par recherche
 
 sites: [linkedin, indeed]   # Glassdoor retiré : bloque GitHub et couvre mal l'Asie
-linkedin_requires_proxy: true   # LinkedIn n'est interrogé que si le secret PROXY_URL existe
+linkedin_requires_proxy: false  # true = LinkedIn interrogé seulement si le secret PROXY_URL existe (sans proxy, environ la moitié des recherches passent)
 
 terms:
   - machine learning intern
@@ -35,6 +35,11 @@ zones:
 # Filtres appliqués à toutes les sources (y compris les sites carrière lus directement)
 title_must_match: '(?i)\b(intern|interns|internship|internships|stagiaire|trainee|off[- ]cycle|placement|student researcher|working student|co-?op)\b|实习|インターン|인턴'
 title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager)\b'
+# Titres clairement hors profil : écartés sans IA (gratuit), sauf s'ils contiennent un mot de title_rescue.
+# Ils restent consultables dans data/excluded/<date>.csv.
+title_out_of_profile: '(?i)\b(marketing|social media|branding|events?|communications?|public relations|\bpr\b|human resources?|\bhr\b|talent acquisition|recruit\w*|sales|retail|merchandis\w*|e-?commerce operations|customer service|teaching|teacher|tutor|education|graphic|design(er)?|ux|ui|content|copywrit\w*|video|photograph\w*|tax|audit|assurance|accounting|accountant|legal|law|paralegal|compliance|admin\w*|secretar\w*|receptionist|logistics|supply chain|procurement|sourcing|hospitality|f&b|chef|nurs\w*|pharmac\w*|clinical|interior|architect(?!ure)|civil|mechanical|construction|property|real estate|insurance agent|actuarial|journalis\w*|editor\w*)\b|薪酬|人力|行政|销售|市场|财务|会计|审计|法务'
+title_rescue: '(?i)research|data|\bai\b|\bml\b|machine|quant|engineer|software|develop|scien|vision|model|risk|trading|analytic|tech|digital|automation|algorithm|computer|python|系统|算法|数据|研发|量化|风险'
+
 location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, shenzhen, guangzhou, beijing, taipei, taiwan, seoul, korea, tokyo, japan, "apac", "asia"]
 
 # MyCareersFuture (portail public de l'emploi à Singapour)

@@ -10,6 +10,8 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[1]
 tmp = Path(tempfile.mkdtemp())
 shutil.copytree(REPO / "config", tmp / "config")
+_e = tmp / "config" / "employers.yaml"
+_e.write_text(_e.read_text().split("employers:")[0] + "employers: []\n")
 sys.path.insert(0, str(REPO))
 import collect  # noqa: E402
 
@@ -93,7 +95,7 @@ collect.errors.clear()
 del os.environ["PROXY_URL"]
 PROXIES_SEEN.clear()
 s2 = collect.run()
-assert "linkedin" not in PROXIES_SEEN and any("PROXY_URL" in e for e in collect.errors)
+assert PROXIES_SEEN.get("linkedin") is None and "linkedin" in PROXIES_SEEN  # sans proxy, LinkedIn est quand même tenté
 assert s2["nouvelles"] == 0, s2
 cov = collect.read_csv(tmp / "data" / "coverage.csv")
 print("Couverture :", *[(c["date"], c["source"], c["found"], c["new"], c["only_here"]) for c in cov], sep="\n  ")

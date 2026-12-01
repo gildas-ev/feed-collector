@@ -373,6 +373,8 @@ def run(skip_jobspy: bool = False) -> dict:
 
     title_ok = re.compile(cfg["title_must_match"])
     title_bad = re.compile(cfg["title_exclude"])
+    title_off = re.compile(cfg["title_out_of_profile"]) if cfg.get("title_out_of_profile") else None
+    title_rescue = re.compile(cfg["title_rescue"]) if cfg.get("title_rescue") else None
     loc_kw = cfg["location_keywords"]
 
     raw: list[dict] = []
@@ -394,13 +396,16 @@ def run(skip_jobspy: bool = False) -> dict:
         raw += from_mycareersfuture(cfg["mycareersfuture"])
 
     # Filtrage : titre de stage, pas de poste senior ; zone vérifiée pour les sources non géolocalisées
-    kept = []
+    kept, excluded = [], []
     for o in raw:
         if not o["title"] or not title_ok.search(o["title"]) or title_bad.search(o["title"]):
             continue
         if not o["source"].startswith("jobspy") and not location_ok(o["location"], loc_kw):
             continue
         o["key"] = offer_key(o["company"], o["title"], o["location"])
+        if title_off and title_off.search(o["title"]) and not (title_rescue and title_rescue.search(o["title"])):
+            excluded.append(o)
+            continue
         kept.append(o)
 
     # Regroupement par offre (une offre vue par plusieurs sources = une ligne)
@@ -443,6 +448,10 @@ def run(skip_jobspy: bool = False) -> dict:
 
     write_csv(DATA / "offers.csv", sorted(history.values(), key=lambda r: (r["first_seen"], r["company"])), OFFER_FIELDS)
     write_csv(DATA / "new" / f"{today}.csv", new_rows, NEW_FIELDS)
+    ex_seen = {}
+    for o in excluded:
+        ex_seen.setdefault(o["key"], o)
+    write_csv(DATA / "excluded" / f"{today}.csv", list(ex_seen.values()), ["key", "source", "title", "company", "location", "url"])
 
     # Couverture : ce que chaque source apporte
     stats: dict[str, dict] = {}
@@ -468,7 +477,7 @@ def run(skip_jobspy: bool = False) -> dict:
     (DATA / "errors.log").write_text("\n".join(errors) + ("\n" if errors else ""), encoding="utf-8")
 
     summary = {"date": today, "brut": len(raw), "retenues_apres_filtre": len(kept), "offres_distinctes": len(merged),
-               "nouvelles": len(new_rows), "employeurs_decouverts": discovered, "erreurs": len(errors)}
+               "nouvelles": len(new_rows), "hors_profil_ecartees": len({o["key"] for o in excluded}), "employeurs_decouverts": discovered, "erreurs": len(errors)}
     print(json.dumps(summary, ensure_ascii=False))
     return summary
 
