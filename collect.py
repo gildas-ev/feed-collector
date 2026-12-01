@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import hashlib
+import os
 import json
 import re
 import sys
@@ -92,14 +93,15 @@ def location_ok(location: str, keywords: list[str]) -> bool:
     return False
 
 
-def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30):
+def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30, proxy: str = ""):
     last = ""
     for attempt in range(3):
         try:
             if method == "POST":
                 r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout)
             else:
-                r = requests.get(url, headers=UA, timeout=timeout)
+                r = requests.get(url, headers=UA, timeout=timeout,
+                                 proxies={"http": proxy, "https": proxy} if proxy else None)
             if r.status_code == 404:
                 raise FileNotFoundError(f"404 {url}")
             if r.status_code == 429:
@@ -169,15 +171,84 @@ def employer_id(e: dict) -> str:
 
 # ---------------------------------------------------------------- sources
 
+LI_SEARCH = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
+LI_POSTING = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{}"
+
+
+def li_get(url: str, params: dict | None, proxy: str, tries: int = 6):
+    """GET LinkedIn (pages publiques) avec relance : le proxy rotatif change d'adresse à chaque essai."""
+    px = {"http": proxy, "https": proxy} if proxy else None
+    for attempt in range(tries):
+        try:
+            r = requests.get(url, params=params, proxies=px, timeout=30,
+                             headers={"User-Agent": UA["User-Agent"], "Accept-Language": "en-US,en;q=0.9"})
+            if r.status_code == 200:
+                return r.text
+            if r.status_code in (400, 404):
+                return ""
+        except Exception:
+            pass
+        time.sleep(2 + 3 * attempt if proxy else 20 * (attempt + 1))
+    raise RateLimited(f"LinkedIn bloqué après {tries} essais : {url}")
+
+
+def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
+    from bs4 import BeautifulSoup
+
+    out: list[dict] = []
+    seconds = int(cfg.get("hours_old", 48)) * 3600
+    priority = [z.lower() for z in cfg.get("priority_zones", [])]
+    max_pages = int(cfg.get("linkedin_max_pages", 10))   # 10 offres par page
+    blocked = 0
+    for zone in cfg["zones"]:
+        fetch_desc = bool(proxy) and zone["location"].lower() in priority
+        for term in cfg["terms"]:
+            for page in range(max_pages):
+                try:
+                    html = li_get(LI_SEARCH, {"keywords": term, "location": zone["location"],
+                                              "f_TPR": f"r{seconds}", "start": page * 10}, proxy)
+                except RateLimited as exc:
+                    blocked += 1
+                    log_error(f"linkedin '{term}' {zone['location']} p{page}", exc)
+                    break
+                cards = BeautifulSoup(html, "html.parser").select("div.base-card, li > div.base-search-card")
+                if not cards:
+                    break
+                for c in cards:
+                    a = c.select_one("a.base-card__full-link") or c.select_one("a")
+                    url = (a.get("href") if a else "") or ""
+                    url = url.split("?")[0]
+                    jid = (re.search(r"(\d{8,})", url) or re.search(r"(\d{8,})", c.get("data-entity-urn", "")) or [None, ""])[1]
+                    t = c.select_one("time")
+                    desc = ""
+                    if fetch_desc and jid:
+                        try:
+                            ph = li_get(LI_POSTING.format(jid), None, proxy, tries=4)
+                            d = BeautifulSoup(ph, "html.parser").select_one("div.show-more-less-html__markup")
+                            desc = d.get_text(" ", strip=True) if d else ""
+                        except RateLimited:
+                            pass
+                    out.append(make_offer(
+                        "linkedin",
+                        (c.select_one(".base-search-card__title") or c).get_text(" ", strip=True),
+                        (c.select_one(".base-search-card__subtitle") or c).get_text(" ", strip=True),
+                        (c.select_one(".job-search-card__location") or c).get_text(" ", strip=True),
+                        url or (f"https://www.linkedin.com/jobs/view/{jid}" if jid else ""), "",
+                        t.get("datetime", "") if t else "", desc))
+                if len(cards) < 10:
+                    break
+                time.sleep(1 if proxy else 8)
+    if blocked:
+        log_error("linkedin", f"{blocked} recherches interrompues par un blocage")
+    return out
+
+
 def from_jobspy(cfg: dict) -> list[dict]:
     import os
     from jobspy import scrape_jobs  # import tardif : la lib est lourde
 
     proxy = os.environ.get("PROXY_URL", "").strip()
-    sites = list(cfg["sites"])
-    if "linkedin" in sites and not proxy and cfg.get("linkedin_requires_proxy", True):
-        sites.remove("linkedin")
-        log_error("jobspy linkedin", "ignoré : pas de PROXY_URL (LinkedIn bloque les serveurs GitHub)")
+    sites = [x for x in cfg["sites"] if x != "linkedin"]   # LinkedIn est lu par from_linkedin (relances via proxy)
     out = []
     failures = {s: 0 for s in sites}   # coupe-circuit : un site qui bloque est abandonné pour la nuit
     empties = {s: 0 for s in sites}
@@ -397,7 +468,7 @@ def from_jobsdb(cfg: dict) -> list[dict]:
             url = ("https://hk.jobsdb.com/api/jobsearch/v5/search?siteKey=HK-Main&sourcesystem=houston&locale=en-HK"
                    f"&pageSize=100&page={page}&keywords={requests.utils.quote(term)}&sortmode=ListedDate")
             try:
-                data = get_json(url)
+                data = get_json(url, proxy=os.environ.get("PROXY_URL", "").strip())
             except Exception as exc:
                 log_error(f"jobsdb '{term}' p{page}", exc)
                 break
@@ -443,8 +514,11 @@ def run(skip_jobspy: bool = False) -> dict:
     title_rescue = re.compile(cfg["title_rescue"]) if cfg.get("title_rescue") else None
     loc_kw = cfg["location_keywords"]
 
+    import os
     raw: list[dict] = []
     if not skip_jobspy:
+        if "linkedin" in cfg["sites"]:
+            raw += from_linkedin(cfg, os.environ.get("PROXY_URL", "").strip())
         raw += from_jobspy(cfg)
 
     # Découverte : nouveaux employeurs à partir des liens directs JobSpy (avant de lire les sites carrière)

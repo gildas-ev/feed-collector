@@ -67,11 +67,31 @@ def fake_get_json(url, method="GET", payload=None, timeout=30):
     raise AssertionError(url)
 
 collect.get_json = fake_get_json
+
+LI_HTML = """<li><div class="base-card base-search-card" data-entity-urn="urn:li:jobPosting:4400000001">
+<a class="base-card__full-link" href="https://hk.linkedin.com/jobs/view/machine-learning-intern-at-acme-4400000001?trk=x"></a>
+<h3 class="base-search-card__title"> Machine Learning Intern </h3><h4 class="base-search-card__subtitle"><a>Acme AI</a></h4>
+<span class="job-search-card__location">Hong Kong, Hong Kong SAR</span><time datetime="2026-11-30"></time></div></li>"""
+LI_CALLS = []
+
+def fake_li_get(url, params, proxy, tries=6):
+    LI_CALLS.append((url, (params or {}).get("location"), proxy))
+    if "jobPosting" in url:
+        return '<div class="show-more-less-html__markup">Build CV models for retail.</div>'
+    if params["keywords"] == "machine learning intern" and params["location"] == "Hong Kong" and params["start"] == 0:
+        return LI_HTML
+    if params["location"] == "Seoul, South Korea":
+        raise collect.RateLimited("bloqué")
+    return ""
+
+collect.li_get = fake_li_get
 collect.time.sleep = lambda s: None
 
 os.environ["PROXY_URL"] = "http://u:p@proxy.example:8000"
 s1 = collect.run()
-assert PROXIES_SEEN["linkedin"] == ["http://u:p@proxy.example:8000"] and PROXIES_SEEN["indeed"] is None, PROXIES_SEEN
+assert "linkedin" not in PROXIES_SEEN and PROXIES_SEEN["indeed"] is None, PROXIES_SEEN
+assert any("jobPosting" in u and p for u, _, p in LI_CALLS), "description HK non récupérée via proxy"
+assert any("Seoul" in e and "linkedin" in e for e in collect.errors)
 offers = collect.read_csv(tmp / "data" / "offers.csv")
 titles = sorted((o["company"], o["title"], o["location"]) for o in offers)
 print("Offres :", *titles, sep="\n  ")
@@ -82,7 +102,7 @@ assert s1["employeurs_decouverts"] == 2
 assert not any("Senior" in t for _, t, _ in titles), "poste senior non filtré"
 assert not any("London" in l for _, _, l in titles), "zone hors cible non filtrée"
 ml = [o for o in offers if o["title"] == "Machine Learning Intern"]
-assert len(ml) == 1 and "ats:greenhouse" in ml[0]["sources"] and "jobspy:linkedin" in ml[0]["sources"], ml
+assert len(ml) == 1 and "ats:greenhouse" in ml[0]["sources"] and "linkedin" in ml[0]["sources"], ml
 assert ml[0]["url"].startswith("https://boards.greenhouse.io"), "le lien officiel doit remplacer LinkedIn"
 quant = [o for o in offers if "Quant" in o["title"]]
 assert len(quant) == 1 and "ats:workday" in quant[0]["sources"], quant
@@ -95,7 +115,7 @@ collect.errors.clear()
 del os.environ["PROXY_URL"]
 PROXIES_SEEN.clear()
 s2 = collect.run()
-assert PROXIES_SEEN.get("linkedin") is None and "linkedin" in PROXIES_SEEN  # sans proxy, LinkedIn est quand même tenté
+assert "linkedin" not in PROXIES_SEEN and not any("jobPosting" in u for u, _, p in LI_CALLS[-50:])  # sans proxy : pas de descriptions
 assert s2["nouvelles"] == 0, s2
 cov = collect.read_csv(tmp / "data" / "coverage.csv")
 print("Couverture :", *[(c["date"], c["source"], c["found"], c["new"], c["only_here"]) for c in cov], sep="\n  ")

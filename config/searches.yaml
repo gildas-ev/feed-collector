@@ -2,7 +2,8 @@
 # Chaque terme est croisé avec chaque zone. Garder les termes courts : JobSpy n'exploite pas bien les requêtes booléennes longues.
 
 hours_old: 48            # offres publiées depuis 2 jours (collecte quotidienne, un jour de recouvrement)
-results_per_search: 100  # par site et par recherche
+results_per_search: 100  # par site et par recherche (Indeed)
+linkedin_max_pages: 10   # LinkedIn : 10 offres par page, donc jusqu'à 100 offres par recherche
 
 sites: [linkedin, indeed]   # Glassdoor retiré : bloque GitHub et couvre mal l'Asie
 linkedin_requires_proxy: false  # true = LinkedIn interrogé seulement si le secret PROXY_URL existe (sans proxy, environ la moitié des recherches passent)
@@ -27,7 +28,7 @@ terms:
 priority_zones: ["Hong Kong"]
 
 # Google Jobs (agrège JobsDB, CTgoodjobs, sites carrière) : zones prioritaires seulement
-google_zones: ["Hong Kong", "Singapore"]
+google_zones: []   # désactivé : Google Jobs ne renvoie rien depuis GitHub (testé le 01/12)
 google_terms:
   - machine learning intern
   - AI intern
@@ -39,7 +40,7 @@ google_terms:
   - software engineer intern
   - technology intern
 
-# JobsDB Hong Kong (premier site d'emploi local)
+# JobsDB Hong Kong (premier site d'emploi local), interrogé via le proxy (403 sans)
 jobsdb:
   enabled: true
   terms: [intern, internship, "off-cycle", "summer intern 2027", "spring intern"]
