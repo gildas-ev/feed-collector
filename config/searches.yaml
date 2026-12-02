@@ -85,7 +85,7 @@ require_relevant_title_for: [mycareersfuture]
 universities:
   enabled: true
   role_regex: '(?i)research assistant|project assistant|junior research|research intern|student helper|student research'
-  relevance_regex: '(?i)\b(ai|ml|llm)\b|artificial intelligence|machine learning|deep learning|computer vision|vision|image|data|comput|robot|intelligen|algorithm|multimodal|language model|quant|financ|statistic|electronic|engineering'
+  relevance_regex: '(?i)\b(ai|ml|llm|nlp|aigc)\b|artificial intelligence|machine learning|deep learning|computer vision|image|video|robot|multimodal|language model|generative|neural|data science|data analytics|big data|algorithm|quantitative|fintech|computing|computer science'
   pages:
     - name: PolyU
       company: "The Hong Kong Polytechnic University"
