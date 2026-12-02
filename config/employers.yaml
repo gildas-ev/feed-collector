@@ -73,7 +73,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: hitachi.wd1.myworkdayjobs.com
   tenant: hitachi
@@ -180,6 +180,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
+  fail_count: 1
 - ats: workday
   host: cardinalhealth.wd1.myworkdayjobs.com
   tenant: cardinalhealth
@@ -188,6 +189,8 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-02'
 - ats: smartrecruiters
   slug: LVMH2
   name: LVMH Beauty - LVMH Fragrances and Cosmetics
@@ -227,7 +230,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: alcon.wd5.myworkdayjobs.com
   tenant: alcon
@@ -269,7 +272,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: djeholdings.wd5.myworkdayjobs.com
   tenant: djeholdings
@@ -311,7 +314,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: jd.wd103.myworkdayjobs.com
   tenant: jd
@@ -350,3 +353,5 @@ employers:
   added: '2026-12-02'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-02'
