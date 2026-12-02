@@ -37,7 +37,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: ntu.wd3.myworkdayjobs.com
   tenant: ntu
@@ -63,7 +63,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: singpost.wd3.myworkdayjobs.com
   tenant: singpost
@@ -105,7 +105,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: illumina.wd1.myworkdayjobs.com
   tenant: illumina
@@ -121,7 +121,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: smartrecruiters
   slug: AccorCorpo
   name: Accor
@@ -129,7 +129,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: abb.wd3.myworkdayjobs.com
   tenant: abb
@@ -155,7 +155,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
   tenant: gsknch
@@ -171,7 +171,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: td.wd3.myworkdayjobs.com
   tenant: td
@@ -195,7 +195,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-02'
 - ats: workday
   host: capitaland.wd3.myworkdayjobs.com
   tenant: capitaland
@@ -342,5 +342,11 @@ employers:
   site: Experienced-Jobs
   name: Sunlife
   added: '2026-12-01'
+  via: auto
+  active: true
+- ats: smartrecruiters
+  slug: VeoliaEnvironnementSA
+  name: Veolia
+  added: '2026-12-02'
   via: auto
   active: true

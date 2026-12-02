@@ -23,3 +23,12 @@ date,source,found,new,only_here
 2026-12-01,linkedin,1309,1094,1224
 2026-12-01,mycareersfuture,101,0,69
 2026-12-01,TOTAL,1678,1307,employeurs_suivis=40;decouverts=33
+2026-12-02,ats:lever,5,0,5
+2026-12-02,ats:smartrecruiters,25,0,23
+2026-12-02,ats:workday,14,0,14
+2026-12-02,jobspy:indeed,54,15,28
+2026-12-02,linkedin,380,157,358
+2026-12-02,mycareersfuture,102,4,99
+2026-12-02,univ:CUHK-CSE,1,1,1
+2026-12-02,univ:CityU,10,10,10
+2026-12-02,TOTAL,564,180,employeurs_suivis=41;decouverts=1
