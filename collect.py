@@ -544,25 +544,42 @@ def from_universities(cfg: dict) -> list[dict]:
     proxy = proxy_for_country(os.environ.get("PROXY_URL", "").strip(), "hk")
     out = []
     for page in cfg.get("pages", []):
-        try:
-            soup = BeautifulSoup(fetch_html(page["url"], proxy), "html.parser")
-        except Exception as exc:
-            log_error(f"université {page['name']}", exc)
-            continue
-        seen, n = set(), 0
-        for a in soup.find_all("a", href=True):
-            box = a.find_parent(["tr", "li", "article"]) or a.parent
-            text = re.sub(r"\s+", " ", box.get_text(" ", strip=True))[:400]
-            href = urljoin(page["url"], a["href"])
-            if href in seen or not role.search(text) or not relevant.search(text):
+        seen, n, fetched = set(), 0, 0
+        for url in page.get("urls") or [page["url"]]:
+            try:
+                soup = BeautifulSoup(fetch_html(url, proxy), "html.parser")
+                fetched += 1
+            except Exception as exc:
+                log_error(f"université {page['name']}", exc)
                 continue
-            seen.add(href)
-            title = a.get_text(" ", strip=True)
-            if not role.search(title):
-                title = (role.search(text).group(0) + " — " + text[:120]).strip()
-            out.append(make_offer(f"univ:{page['name']}", title, page["company"], "Hong Kong", href, href, "", text))
-            n += 1
-        if n == 0:
+            boxes = []
+            # 1) lignes de tableau (certains sites, comme PolyU, n'ont pas de lien dans la ligne : l'identifiant suffit)
+            for tr in soup.find_all("tr"):
+                a = tr.find("a", href=True)
+                text = re.sub(r"\s+", " ", tr.get_text(" ", strip=True))[:400]
+                href = urljoin(url, a["href"]) if a else ""
+                if not href and page.get("id_regex"):
+                    m = re.search(page["id_regex"], text)
+                    href = page["detail_url"].format(id=m.group(1)) if m else ""
+                boxes.append((text, href, a.get_text(" ", strip=True) if a else ""))
+            # 2) liens hors tableau (listes, cartes)
+            for a in soup.find_all("a", href=True):
+                if a.find_parent("tr"):
+                    continue
+                box = a.find_parent(["li", "article"]) or a.parent
+                boxes.append((re.sub(r"\s+", " ", box.get_text(" ", strip=True))[:400], urljoin(url, a["href"]),
+                              a.get_text(" ", strip=True)))
+            for text, href, link_text in boxes:
+                if not href or href in seen or not role.search(text) or not relevant.search(text):
+                    continue
+                if re.search(r"(?i)professor|post-?doc|research fellow", text) and not re.search(r"(?i)research assistant|project assistant|junior research", link_text or text[:150]):
+                    continue
+                seen.add(href)
+                title = link_text if link_text and role.search(link_text) and link_text.lower() != "read more" \
+                    else (role.search(text).group(0) + " — " + text[:120]).strip()
+                out.append(make_offer(f"univ:{page['name']}", title, page["company"], "Hong Kong", href, href, "", text))
+                n += 1
+        if fetched and n == 0:
             log_error(f"université {page['name']}", "aucun poste pertinent repéré (structure de page à vérifier)")
     return out
 

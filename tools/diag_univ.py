@@ -27,3 +27,11 @@ for p in cfg["pages"] + extra:
             break
         except Exception as e:
             print(f"\n=== {p['name']} [{label}] échec {e!r}"[:300])
+
+print("\n\n##### Résultat de from_universities #####")
+import collections
+res = collect.from_universities(cfg)
+print(collections.Counter(o["source"] for o in res))
+for o in res[:40]:
+    print(" -", o["source"], "|", o["title"][:90], "|", o["url"][:80])
+print("erreurs:", collect.errors)

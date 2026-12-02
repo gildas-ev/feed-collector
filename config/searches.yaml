@@ -87,11 +87,19 @@ universities:
   role_regex: '(?i)research assistant|project assistant|junior research|research intern|student helper|student research'
   relevance_regex: '(?i)\b(ai|ml|llm)\b|artificial intelligence|machine learning|deep learning|computer vision|vision|image|data|comput|robot|intelligen|algorithm|multimodal|language model|quant|financ|statistic|electronic|engineering'
   pages:
-    - {name: PolyU, company: "The Hong Kong Polytechnic University", url: "https://jobs.polyu.edu.hk/research.php"}
+    - name: PolyU
+      company: "The Hong Kong Polytechnic University"
+      url: "https://jobs.polyu.edu.hk/research.php?sort=DESC"
+      id_regex: '\b(\d{9})\b'          # les lignes n'ont pas de lien : on reconstruit l'adresse de l'offre
+      detail_url: "https://jobs.polyu.edu.hk/job_detail.php?job={id}"
     - {name: CityU, company: "City University of Hong Kong", url: "https://www.cityu.edu.hk/hro/en/job/current/research.asp"}
-    - {name: HKU, company: "The University of Hong Kong", url: "https://jobs.hku.hk/cw/en/listing/"}
-    - {name: HKUST, company: "The Hong Kong University of Science and Technology", url: "https://hkustcareers.hkust.edu.hk/"}
-    - {name: CUHK-CSE, company: "The Chinese University of Hong Kong", url: "https://www.cse.cuhk.edu.hk/about/job-vacancy/"}
+    - name: HKU
+      company: "The University of Hong Kong"
+      url: "https://jobs.hku.hk/cw/en/listing/"
+      urls: ["https://jobs.hku.hk/jobs/search?keywords=research%20assistant", "https://jobs.hku.hk/jobs/search?keywords=research%20assistant&page=2",
+             "https://jobs.hku.hk/jobs/search?keywords=research%20assistant&page=3", "https://jobs.hku.hk/cw/en/listing/"]
+    - {name: HKUST, company: "The Hong Kong University of Science and Technology", url: "https://hkustcareers.hkust.edu.hk/node/331"}
+    - {name: CUHK-CSE, company: "The Chinese University of Hong Kong", url: "https://www.cse.cuhk.edu.hk/about/job-vacancies/"}
 
 # MyCareersFuture (portail public de l'emploi à Singapour)
 mycareersfuture:
