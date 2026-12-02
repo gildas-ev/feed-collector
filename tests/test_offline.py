@@ -42,7 +42,7 @@ def fake_scrape(site_name, search_term, location, **kw):
 jobspy.scrape_jobs = fake_scrape
 
 # --- APIs simulées
-def fake_get_json(url, method="GET", payload=None, timeout=30):
+def fake_get_json(url, method="GET", payload=None, timeout=30, **kw):
     if "greenhouse" in url:
         return {"jobs": [
             {"title": "Machine Learning Intern", "company_name": "Acme AI", "location": {"name": "Hong Kong"},

@@ -108,9 +108,9 @@ def location_ok(location: str, keywords: list[str]) -> bool:
 
 
 def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30, proxy: str = "",
-             headers: dict | None = None):
+             headers: dict | None = None, tries: int = 3):
     last = ""
-    for attempt in range(3):
+    for attempt in range(tries):
         try:
             if method == "POST":
                 r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout)
@@ -121,7 +121,8 @@ def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout
                 raise FileNotFoundError(f"404 {url}")
             if r.status_code == 429:
                 last = "429"
-                time.sleep(15 * (attempt + 1))
+                if attempt < tries - 1:
+                    time.sleep(15 * (attempt + 1))
                 continue
             if r.status_code >= 400:
                 raise RuntimeError(f"HTTP {r.status_code} {url} : {r.text[:150]!r}")
@@ -130,7 +131,7 @@ def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout
             raise
         except Exception as exc:
             last = repr(exc)
-            if attempt == 2:
+            if attempt == tries - 1:
                 raise
             time.sleep(3)
     if last == "429":
@@ -216,47 +217,56 @@ def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
     max_pages = int(cfg.get("linkedin_max_pages", 10))   # 10 offres par page
     blocked = 0
     # zones prioritaires d'abord : si le temps manque, c'est Hong Kong qui est couvert en priorité
-    for zone in sorted(cfg["zones"], key=lambda z: z["location"].lower() not in priority):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one_search(zone: dict, term: str) -> tuple[list[dict], int]:
+        found: list[dict] = []
         fetch_desc = bool(proxy) and zone["location"].lower() in priority
-        for term in cfg["terms"] + zone.get("extra_terms", []):
-            if out_of_time():
-                log_error("linkedin", f"budget de temps atteint : arrêt avant '{term}' {zone['location']}")
-                return out
-            for page in range(max_pages):
-                try:
-                    html = li_get(LI_SEARCH, {"keywords": term, "location": zone["location"],
-                                              "f_TPR": f"r{seconds}", "start": page * 10}, proxy)
-                except RateLimited as exc:
-                    blocked += 1
-                    log_error(f"linkedin '{term}' {zone['location']} p{page}", exc)
-                    break
-                cards = BeautifulSoup(html, "html.parser").select("div.base-card, li > div.base-search-card")
-                if not cards:
-                    break
-                for c in cards:
-                    a = c.select_one("a.base-card__full-link") or c.select_one("a")
-                    url = (a.get("href") if a else "") or ""
-                    url = url.split("?")[0]
-                    jid = (re.search(r"(\d{8,})", url) or re.search(r"(\d{8,})", c.get("data-entity-urn", "")) or [None, ""])[1]
-                    t = c.select_one("time")
-                    desc = ""
-                    if fetch_desc and jid:
-                        try:
-                            ph = li_get(LI_POSTING.format(jid), None, proxy, tries=4)
-                            d = BeautifulSoup(ph, "html.parser").select_one("div.show-more-less-html__markup")
-                            desc = d.get_text(" ", strip=True) if d else ""
-                        except RateLimited:
-                            pass
-                    out.append(make_offer(
-                        "linkedin",
-                        (c.select_one(".base-search-card__title") or c).get_text(" ", strip=True),
-                        (c.select_one(".base-search-card__subtitle") or c).get_text(" ", strip=True),
-                        (c.select_one(".job-search-card__location") or c).get_text(" ", strip=True),
-                        url or (f"https://www.linkedin.com/jobs/view/{jid}" if jid else ""), "",
-                        t.get("datetime", "") if t else "", desc))
-                if len(cards) < 10:
-                    break
-                time.sleep(1 if proxy else 8)
+        if out_of_time():
+            return found, 0
+        for page in range(max_pages):
+            try:
+                html = li_get(LI_SEARCH, {"keywords": term, "location": zone["location"],
+                                          "f_TPR": f"r{seconds}", "start": page * 10}, proxy)
+            except RateLimited as exc:
+                log_error(f"linkedin '{term}' {zone['location']} p{page}", exc)
+                return found, 1
+            cards = BeautifulSoup(html, "html.parser").select("div.base-card, li > div.base-search-card")
+            if not cards:
+                break
+            for c in cards:
+                a = c.select_one("a.base-card__full-link") or c.select_one("a")
+                url = ((a.get("href") if a else "") or "").split("?")[0]
+                jid = (re.search(r"(\d{8,})", url) or re.search(r"(\d{8,})", c.get("data-entity-urn", "")) or [None, ""])[1]
+                t = c.select_one("time")
+                desc = ""
+                if fetch_desc and jid:
+                    try:
+                        ph = li_get(LI_POSTING.format(jid), None, proxy, tries=3)
+                        d = BeautifulSoup(ph, "html.parser").select_one("div.show-more-less-html__markup")
+                        desc = d.get_text(" ", strip=True) if d else ""
+                    except RateLimited:
+                        pass
+                found.append(make_offer(
+                    "linkedin",
+                    (c.select_one(".base-search-card__title") or c).get_text(" ", strip=True),
+                    (c.select_one(".base-search-card__subtitle") or c).get_text(" ", strip=True),
+                    (c.select_one(".job-search-card__location") or c).get_text(" ", strip=True),
+                    url or (f"https://www.linkedin.com/jobs/view/{jid}" if jid else ""), "",
+                    t.get("datetime", "") if t else "", desc))
+            if len(cards) < 10:
+                break
+            time.sleep(1 if proxy else 8)
+        return found, 0
+
+    jobs = [(z, t) for z in sorted(cfg["zones"], key=lambda z: z["location"].lower() not in priority)
+            for t in cfg["terms"] + z.get("extra_terms", [])]
+    with ThreadPoolExecutor(max_workers=int(cfg.get("linkedin_workers", 4)) if proxy else 1) as pool:
+        for found, b in pool.map(lambda zt: one_search(*zt), jobs):
+            out.extend(found)
+            blocked += b
+    if out_of_time():
+        log_error("linkedin", "budget de temps atteint : recherches restantes sautées")
     if blocked:
         log_error("linkedin", f"{blocked} recherches interrompues par un blocage")
     return out
@@ -411,7 +421,7 @@ def from_workday(e: dict) -> list[dict]:
     for term in ["intern"]:
         offset = 0
         while offset < 200:
-            data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term})
+            data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term}, tries=1)
             posts = data.get("jobPostings", [])
             for j in posts:
                 path = j.get("externalPath") or ""
