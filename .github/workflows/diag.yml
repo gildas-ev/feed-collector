@@ -6,6 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install requests
-      - run: python tools/diag_proxy.py
+      - run: pip install pyyaml beautifulsoup4 && python tools/diag_proxy.py && python tools/diag_univ.py
         env:
           PROXY_URL: ${{ secrets.PROXY_URL }}
