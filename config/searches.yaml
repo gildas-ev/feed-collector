@@ -47,7 +47,20 @@ jobsdb:
   max_pages: 5
 
 zones:
-  - {location: "Hong Kong", indeed_country: "hong kong"}
+  - location: "Hong Kong"
+    indeed_country: "hong kong"
+    extra_terms:          # termes en plus pour Hong Kong seulement
+      - research assistant AI
+      - research assistant machine learning
+      - research assistant data
+      - part-time intern
+      - graduate trainee
+      - placement student
+      - software engineer intern
+      - product intern
+      - fintech intern
+      - student researcher
+      - 實習生
   - {location: "Singapore", indeed_country: "singapore"}
   - {location: "Shanghai, China", indeed_country: "china"}
   - {location: "Shenzhen, China", indeed_country: "china"}
@@ -56,7 +69,7 @@ zones:
   - {location: "Tokyo, Japan", indeed_country: "japan"}
 
 # Filtres appliqués à toutes les sources (y compris les sites carrière lus directement)
-title_must_match: '(?i)\b(intern|interns|internship|internships|stagiaire|trainee|off[- ]cycle|placement|student researcher|working student|co-?op)\b|实习|インターン|인턴'
+title_must_match: '(?i)\b(research assistant|project assistant|junior research|intern|interns|internship|internships|stagiaire|trainee|off[- ]cycle|placement|student researcher|working student|co-?op)\b|实习|インターン|인턴'
 title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager)\b'
 # Titres clairement hors profil : écartés sans IA (gratuit), sauf s'ils contiennent un mot de title_rescue.
 # Ils restent consultables dans data/excluded/<date>.csv.
@@ -67,6 +80,18 @@ location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, she
 
 # Sources généralistes très bruitées : seuls les titres contenant un mot de title_rescue sont gardés
 require_relevant_title_for: [mycareersfuture]
+
+# Universités de Hong Kong : postes de recherche (research assistant…), publiés sur leurs sites RH
+universities:
+  enabled: true
+  role_regex: '(?i)research assistant|project assistant|junior research|research intern|student helper|student research'
+  relevance_regex: '(?i)\b(ai|ml|llm)\b|artificial intelligence|machine learning|deep learning|computer vision|vision|image|data|comput|robot|intelligen|algorithm|multimodal|language model|quant|financ|statistic|electronic|engineering'
+  pages:
+    - {name: PolyU, company: "The Hong Kong Polytechnic University", url: "https://jobs.polyu.edu.hk/research.php"}
+    - {name: CityU, company: "City University of Hong Kong", url: "https://www.cityu.edu.hk/hro/en/job/current/research.asp"}
+    - {name: HKU, company: "The University of Hong Kong", url: "https://jobs.hku.hk/cw/en/listing/"}
+    - {name: HKUST, company: "The Hong Kong University of Science and Technology", url: "https://hkustcareers.hkust.edu.hk/"}
+    - {name: CUHK-CSE, company: "The Chinese University of Hong Kong", url: "https://www.cse.cuhk.edu.hk/about/job-vacancy/"}
 
 # MyCareersFuture (portail public de l'emploi à Singapour)
 mycareersfuture:

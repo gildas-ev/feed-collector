@@ -36,6 +36,14 @@ START = time.time()
 TIME_BUDGET = float(os.environ.get("TIME_BUDGET_MIN", "200")) * 60   # au-delà, on arrête de collecter et on enregistre
 
 
+def proxy_for_country(proxy: str, country: str) -> str:
+    """Ajoute le ciblage pays au proxy DataImpulse (http://login__cr.hk:mdp@hôte:port)."""
+    m = re.match(r"^(\w+://)([^:@/]+)(:[^@]*@.*)$", proxy or "")
+    if not m or "__cr." in m.group(2):
+        return proxy
+    return f"{m.group(1)}{m.group(2)}__cr.{country}{m.group(3)}"
+
+
 def out_of_time() -> bool:
     return time.time() - START > TIME_BUDGET
 CONFIG = ROOT / "config"
@@ -99,14 +107,15 @@ def location_ok(location: str, keywords: list[str]) -> bool:
     return False
 
 
-def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30, proxy: str = ""):
+def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout: int = 30, proxy: str = "",
+             headers: dict | None = None):
     last = ""
     for attempt in range(3):
         try:
             if method == "POST":
                 r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout)
             else:
-                r = requests.get(url, headers=UA, timeout=timeout,
+                r = requests.get(url, headers={**UA, **(headers or {})}, timeout=timeout,
                                  proxies={"http": proxy, "https": proxy} if proxy else None)
             if r.status_code == 404:
                 raise FileNotFoundError(f"404 {url}")
@@ -209,7 +218,7 @@ def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
     # zones prioritaires d'abord : si le temps manque, c'est Hong Kong qui est couvert en priorité
     for zone in sorted(cfg["zones"], key=lambda z: z["location"].lower() not in priority):
         fetch_desc = bool(proxy) and zone["location"].lower() in priority
-        for term in cfg["terms"]:
+        for term in cfg["terms"] + zone.get("extra_terms", []):
             if out_of_time():
                 log_error("linkedin", f"budget de temps atteint : arrêt avant '{term}' {zone['location']}")
                 return out
@@ -265,7 +274,7 @@ def from_jobspy(cfg: dict) -> list[dict]:
     retry: list[tuple[str, str, dict]] = []   # (site, terme, zone) vides pour une zone prioritaire
     zones = sorted(cfg["zones"], key=lambda z: z["location"].lower() in priority)  # zones prioritaires en dernier : LinkedIn bloque surtout au démarrage
     for zone in zones:
-        for term in cfg["terms"]:
+        for term in cfg["terms"] + zone.get("extra_terms", []):
             for site in sites:
                 if out_of_time():
                     break
@@ -482,7 +491,10 @@ def from_jobsdb(cfg: dict) -> list[dict]:
             url = ("https://hk.jobsdb.com/api/jobsearch/v5/search?siteKey=HK-Main&sourcesystem=houston&locale=en-HK"
                    f"&pageSize=100&page={page}&keywords={requests.utils.quote(term)}&sortmode=ListedDate")
             try:
-                data = get_json(url, proxy=os.environ.get("PROXY_URL", "").strip())
+                data = get_json(url, proxy=proxy_for_country(os.environ.get("PROXY_URL", "").strip(), "hk"),
+                                headers={"Referer": "https://hk.jobsdb.com/", "Origin": "https://hk.jobsdb.com",
+                                         "Accept-Language": "en-HK,en;q=0.9", "seek-request-brand": "jobsdb",
+                                         "seek-request-country": "HK", "X-Seek-Site": "Chalice"})
             except Exception as exc:
                 log_error(f"jobsdb '{term}' p{page}", exc)
                 break
@@ -496,6 +508,52 @@ def from_jobsdb(cfg: dict) -> list[dict]:
             if len(jobs) < 100:
                 break
             time.sleep(2)
+    return out
+
+
+def fetch_html(url: str, proxy: str) -> str:
+    for px in ([None, proxy] if proxy else [None]):
+        try:
+            r = requests.get(url, timeout=40, headers={"User-Agent": UA["User-Agent"], "Accept-Language": "en-HK,en;q=0.9"},
+                             proxies={"http": px, "https": px} if px else None)
+            if r.status_code == 200 and len(r.text) > 500:
+                return r.text
+        except Exception:
+            continue
+    raise RuntimeError(f"page illisible : {url}")
+
+
+def from_universities(cfg: dict) -> list[dict]:
+    """Postes de recherche publiés sur les sites RH des universités (absents de LinkedIn).
+    Analyse générique : chaque lien de la page, avec le texte de sa ligne de tableau ou de liste."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin
+
+    role = re.compile(cfg["role_regex"])
+    relevant = re.compile(cfg["relevance_regex"])
+    proxy = proxy_for_country(os.environ.get("PROXY_URL", "").strip(), "hk")
+    out = []
+    for page in cfg.get("pages", []):
+        try:
+            soup = BeautifulSoup(fetch_html(page["url"], proxy), "html.parser")
+        except Exception as exc:
+            log_error(f"université {page['name']}", exc)
+            continue
+        seen, n = set(), 0
+        for a in soup.find_all("a", href=True):
+            box = a.find_parent(["tr", "li", "article"]) or a.parent
+            text = re.sub(r"\s+", " ", box.get_text(" ", strip=True))[:400]
+            href = urljoin(page["url"], a["href"])
+            if href in seen or not role.search(text) or not relevant.search(text):
+                continue
+            seen.add(href)
+            title = a.get_text(" ", strip=True)
+            if not role.search(title):
+                title = (role.search(text).group(0) + " — " + text[:120]).strip()
+            out.append(make_offer(f"univ:{page['name']}", title, page["company"], "Hong Kong", href, href, "", text))
+            n += 1
+        if n == 0:
+            log_error(f"université {page['name']}", "aucun poste pertinent repéré (structure de page à vérifier)")
     return out
 
 
@@ -547,6 +605,8 @@ def run(skip_jobspy: bool = False) -> dict:
             discovered += 1
 
     raw += from_employers(employers)
+    if (cfg.get("universities") or {}).get("enabled"):
+        raw += from_universities(cfg["universities"])
     if (cfg.get("jobsdb") or {}).get("enabled"):
         raw += from_jobsdb(cfg["jobsdb"])
     if (cfg.get("mycareersfuture") or {}).get("enabled"):
@@ -555,7 +615,8 @@ def run(skip_jobspy: bool = False) -> dict:
     # Filtrage : titre de stage, pas de poste senior ; zone vérifiée pour les sources non géolocalisées
     kept, excluded = [], []
     for o in raw:
-        if not o["title"] or not title_ok.search(o["title"]) or title_bad.search(o["title"]):
+        is_univ = o["source"].startswith("univ:")
+        if not o["title"] or (not is_univ and not title_ok.search(o["title"])) or title_bad.search(o["title"]):
             continue
         if not o["source"].startswith("jobspy") and not location_ok(o["location"], loc_kw):
             continue
