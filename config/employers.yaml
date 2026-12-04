@@ -37,7 +37,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: ntu.wd3.myworkdayjobs.com
   tenant: ntu
@@ -63,7 +63,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: singpost.wd3.myworkdayjobs.com
   tenant: singpost
@@ -105,7 +105,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: illumina.wd1.myworkdayjobs.com
   tenant: illumina
@@ -121,7 +121,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: smartrecruiters
   slug: AccorCorpo
   name: Accor
@@ -129,7 +129,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: abb.wd3.myworkdayjobs.com
   tenant: abb
@@ -155,7 +155,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
   tenant: gsknch
@@ -171,7 +171,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: td.wd3.myworkdayjobs.com
   tenant: td
@@ -198,7 +198,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: capitaland.wd3.myworkdayjobs.com
   tenant: capitaland
@@ -230,7 +230,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: alcon.wd5.myworkdayjobs.com
   tenant: alcon
@@ -272,7 +272,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: djeholdings.wd5.myworkdayjobs.com
   tenant: djeholdings
@@ -314,7 +314,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
 - ats: workday
   host: jd.wd103.myworkdayjobs.com
   tenant: jd
@@ -354,4 +354,28 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-02'
+  last_ok: '2026-12-04'
+- ats: smartrecruiters
+  slug: Aumovio
+  name: Aumovio
+  added: '2026-12-04'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-04'
+- ats: ashby
+  slug: GoVenti
+  name: Venti Technologies
+  added: '2026-12-04'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-04'
+- ats: workday
+  host: dxctechnology.wd1.myworkdayjobs.com
+  tenant: dxctechnology
+  site: DXCJobs
+  name: DXC Technology
+  added: '2026-12-04'
+  via: auto
+  active: true
