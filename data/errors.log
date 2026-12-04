@@ -1,6 +1,3 @@
-[linkedin 'quantitative intern' Singapore p6] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin 'quant research intern' Singapore p3] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin] 2 recherches interrompues par un blocage
 [jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
 [jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
 [rattrapage] 15 recherches vides relancées pour les zones prioritaires
@@ -34,6 +31,8 @@
 [employeur workday:djeholdings.wd5.myworkdayjobs.com/edelman-careers-e200 (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/edelman-careers-E200/jobs')
 [employeur workday:sunlife.wd3.myworkdayjobs.com/experienced-jobs (limité, réessai demain)] RateLimited('429 répété https://sunlife.wd3.myworkdayjobs.com/wday/cxs/sunlife/Experienced-Jobs/jobs')
 [employeur workday:dxctechnology.wd1.myworkdayjobs.com/dxcjobs (limité, réessai demain)] RateLimited('429 répété https://dxctechnology.wd1.myworkdayjobs.com/wday/cxs/dxctechnology/DXCJobs/jobs')
+[employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs (limité, réessai demain)] RateLimited('429 répété https://danaher.wd1.myworkdayjobs.com/wday/cxs/danaher/DanaherJobs/jobs')
+[employeur workday:som.wd5.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://som.wd5.myworkdayjobs.com/wday/cxs/som/External/jobs')
 [université HKUST] aucun poste pertinent repéré (structure de page à vérifier)
 [université CUHK-CSE] aucun poste pertinent repéré (structure de page à vérifier)
 [jobsdb 'intern' p1] RuntimeError('HTTP 403 https://hk.jobsdb.com/api/jobsearch/v5/search?siteKey=HK-Main&sourcesystem=houston&locale=en-HK&pageSize=100&page=1&keywords=intern&sortmode=ListedDate : \'<!DOCTYPE html>\\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US\'')

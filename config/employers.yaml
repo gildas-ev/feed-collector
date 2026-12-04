@@ -379,3 +379,19 @@ employers:
   added: '2026-12-04'
   via: auto
   active: true
+- ats: workday
+  host: danaher.wd1.myworkdayjobs.com
+  tenant: danaher
+  site: DanaherJobs
+  name: Leica Microsystems
+  added: '2026-12-04'
+  via: auto
+  active: true
+- ats: workday
+  host: som.wd5.myworkdayjobs.com
+  tenant: som
+  site: External
+  name: Skidmore, Owings & Merrill
+  added: '2026-12-04'
+  via: auto
+  active: true
