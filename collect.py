@@ -113,7 +113,8 @@ def get_json(url: str, method: str = "GET", payload: dict | None = None, timeout
     for attempt in range(tries):
         try:
             if method == "POST":
-                r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout)
+                r = requests.post(url, json=payload, headers={**UA, "Content-Type": "application/json"}, timeout=timeout,
+                                  proxies={"http": proxy, "https": proxy} if proxy else None)
             else:
                 r = requests.get(url, headers={**UA, **(headers or {})}, timeout=timeout,
                                  proxies={"http": proxy, "https": proxy} if proxy else None)
@@ -221,7 +222,7 @@ def from_linkedin(cfg: dict, proxy: str) -> list[dict]:
 
     def one_search(zone: dict, term: str) -> tuple[list[dict], int]:
         found: list[dict] = []
-        fetch_desc = bool(proxy) and zone["location"].lower() in priority
+        fetch_desc = False   # descriptions récupérées après dédoublonnage, pour les seules offres nouvelles
         if out_of_time():
             return found, 0
         for page in range(max_pages):
@@ -421,7 +422,8 @@ def from_workday(e: dict) -> list[dict]:
     for term in ["intern"]:
         offset = 0
         while offset < 200:
-            data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term}, tries=1)
+            data = get_json(base, "POST", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": term}, tries=2,
+                            proxy=os.environ.get("PROXY_URL", "").strip())
             posts = data.get("jobPostings", [])
             for j in posts:
                 path = j.get("externalPath") or ""
@@ -577,11 +579,45 @@ def from_universities(cfg: dict) -> list[dict]:
                 seen.add(href)
                 title = link_text if link_text and role.search(link_text) and link_text.lower() != "read more" \
                     else (role.search(text).group(0) + " — " + text[:120]).strip()
-                out.append(make_offer(f"univ:{page['name']}", title, page["company"], "Hong Kong", href, href, "", text))
+                date = ""
+                m = re.search(page.get("date_from_id", r"$^"), href)
+                if m:
+                    yy, mm, dd = m.group(1)[:2], m.group(1)[2:4], m.group(1)[4:6]
+                    date = f"20{yy}-{mm}-{dd}"
+                out.append(make_offer(f"univ:{page['name']}", title, page["company"], "Hong Kong", href, href, date, text))
                 n += 1
         if fetched and n == 0:
             log_error(f"université {page['name']}", "aucun poste pertinent repéré (structure de page à vérifier)")
     return out
+
+
+def fill_linkedin_descriptions(rows: list[dict], limit: int) -> None:
+    """Description complète des nouvelles offres LinkedIn (via proxy), pour que le tri lise l'annonce."""
+    from bs4 import BeautifulSoup
+    from concurrent.futures import ThreadPoolExecutor
+
+    proxy = os.environ.get("PROXY_URL", "").strip()
+    todo = [r for r in rows if "linkedin" in r.get("sources", "") and len(r.get("snippet", "")) < 200
+            and re.search(r"(\d{8,})", r.get("url", ""))][:limit]
+    if not proxy or not todo:
+        return
+
+    def one(r: dict) -> None:
+        if out_of_time():
+            return
+        jid = re.search(r"(\d{8,})", r["url"]).group(1)
+        try:
+            html = li_get(LI_POSTING.format(jid), None, proxy, tries=3)
+            d = BeautifulSoup(html, "html.parser").select_one("div.show-more-less-html__markup")
+            if d:
+                r["snippet"] = clean_text(d.get_text(" ", strip=True), 2500)
+        except RateLimited:
+            pass
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(one, todo))
+    got = sum(1 for r in todo if len(r.get("snippet", "")) >= 200)
+    log_error("descriptions linkedin", f"{got}/{len(todo)} descriptions récupérées pour les nouvelles offres")
 
 
 # ---------------------------------------------------------------- pipeline
@@ -647,6 +683,14 @@ def run(skip_jobspy: bool = False) -> dict:
             continue
         if not o["source"].startswith("jobspy") and not location_ok(o["location"], loc_kw):
             continue
+        kind = "univ" if o["source"].startswith("univ:") else ("ats" if o["source"].startswith("ats:") else "")
+        max_age = (cfg.get("max_age_days") or {}).get(kind)
+        if max_age and o["date_posted"]:
+            try:
+                if (dt.date.today() - dt.date.fromisoformat(o["date_posted"])).days > int(max_age):
+                    continue
+            except ValueError:
+                pass
         o["key"] = offer_key(o["company"], o["title"], o["location"])
         generic = o["source"] in cfg.get("require_relevant_title_for", [])
         if (title_off and title_off.search(o["title"]) and not (title_rescue and title_rescue.search(o["title"]))) \
@@ -693,6 +737,7 @@ def run(skip_jobspy: bool = False) -> dict:
         history[key] = row
         new_rows.append(row)
 
+    fill_linkedin_descriptions(new_rows, int(cfg.get("linkedin_new_descriptions_max", 400)))
     write_csv(DATA / "offers.csv", sorted(history.values(), key=lambda r: (r["first_seen"], r["company"])), OFFER_FIELDS)
     # plusieurs collectes le même jour : on complète le fichier du jour au lieu de l'écraser
     day_file = DATA / "new" / f"{today}.csv"

@@ -42,7 +42,7 @@ google_terms:
 
 # JobsDB Hong Kong (premier site d'emploi local), interrogé via le proxy (403 sans)
 jobsdb:
-  enabled: true
+  enabled: false   # désactivé : 403 systématique, même via proxy hongkongais (testé du 01 au 04/12)
   terms: [intern, internship, "off-cycle", "summer intern 2027", "spring intern"]
   max_pages: 5
 
@@ -61,6 +61,8 @@ zones:
       - fintech intern
       - student researcher
       - 實習生
+      - intern
+      - internship
   - {location: "Singapore", indeed_country: "singapore"}
   - {location: "Shanghai, China", indeed_country: "china"}
   - {location: "Shenzhen, China", indeed_country: "china"}
@@ -70,13 +72,19 @@ zones:
 
 # Filtres appliqués à toutes les sources (y compris les sites carrière lus directement)
 title_must_match: '(?i)\b(research assistant|project assistant|junior research|intern|interns|internship|internships|stagiaire|trainee|off[- ]cycle|placement|student researcher|working student|co-?op)\b|实习|インターン|인턴'
-title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager)\b'
+title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager|phd|ph\.d|doctoral|summer|vacation|year-?end|winter|technician|sdet|qa|test engineer|frontend|front-end|android|ios|wealth|trainee broker|jul\s*-\s*dec)\b'
 # Titres clairement hors profil : écartés sans IA (gratuit), sauf s'ils contiennent un mot de title_rescue.
 # Ils restent consultables dans data/excluded/<date>.csv.
-title_out_of_profile: '(?i)\b(marketing|social media|branding|events?|communications?|public relations|\bpr\b|human resources?|\bhr\b|talent acquisition|recruit\w*|sales|retail|merchandis\w*|e-?commerce operations|customer service|teaching|teacher|tutor|education|graphic|design(er)?|ux|ui|content|copywrit\w*|video|photograph\w*|tax|audit|assurance|accounting|accountant|legal|law|paralegal|compliance|admin\w*|secretar\w*|receptionist|logistics|supply chain|procurement|sourcing|hospitality|f&b|chef|nurs\w*|pharmac\w*|clinical|interior|architect(?!ure)|civil|mechanical|construction|property|real estate|insurance agent|actuarial|journalis\w*|editor\w*)\b|薪酬|人力|行政|销售|市场|财务|会计|审计|法务'
+title_out_of_profile: '(?i)\b(marketing|social media|branding|events?|communications?|public relations|\bpr\b|human resources?|\bhr\b|talent acquisition|recruit\w*|sales|retail|merchandis\w*|e-?commerce operations|customer service|teaching|teacher|tutor|education|graphic|design(er)?|ux|ui|content|copywrit\w*|video|photograph\w*|tax|audit|assurance|accounting|accountant|legal|law|paralegal|compliance|admin\w*|secretar\w*|receptionist|logistics|supply chain|procurement|sourcing|hospitality|f&b|chef|nurs\w*|pharmac\w*|clinical|interior|architect(?!ure)|civil|mechanical|construction|property|real estate|insurance agent|actuarial|journalis\w*|editor\w*|cyber\s?security|security operations|sre|site reliability|network engineer|business development|go-to-market|deals|manufacturing|equipment|process engineer|mobile)\b|薪酬|人力|行政|销售|市场|财务|会计|审计|法务'
 title_rescue: '(?i)research|data|\bai\b|\bml\b|machine|quant|engineer|software|develop|scien|vision|model|risk|trading|analytic|tech|digital|automation|algorithm|computer|python|系统|算法|数据|研发|量化|风险'
 
 location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, shenzhen, guangzhou, beijing, taipei, taiwan, seoul, korea, tokyo, japan, "apac", "asia"]
+
+# Âge maximal (jours) des offres sans fenêtre de temps côté source : sites carrière et universités
+max_age_days: {ats: 90, univ: 45}
+
+# Descriptions complètes LinkedIn : récupérées seulement pour les offres nouvelles (toutes zones), plafond par collecte
+linkedin_new_descriptions_max: 400
 
 # Sources généralistes très bruitées : seuls les titres contenant un mot de title_rescue sont gardés
 require_relevant_title_for: [mycareersfuture]
@@ -92,6 +100,7 @@ universities:
       url: "https://jobs.polyu.edu.hk/research.php?sort=DESC"
       id_regex: '\b(\d{9})\b'          # les lignes n'ont pas de lien : on reconstruit l'adresse de l'offre
       detail_url: "https://jobs.polyu.edu.hk/job_detail.php?job={id}"
+      date_from_id: 'job=(\d{6})\d{3}'   # numéro d'annonce AAMMJJxxx
     - {name: CityU, company: "City University of Hong Kong", url: "https://www.cityu.edu.hk/hro/en/job/current/research.asp"}
     - name: HKU
       company: "The University of Hong Kong"

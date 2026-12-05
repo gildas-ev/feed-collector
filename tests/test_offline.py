@@ -90,7 +90,9 @@ collect.time.sleep = lambda s: None
 os.environ["PROXY_URL"] = "http://u:p@proxy.example:8000"
 s1 = collect.run()
 assert "linkedin" not in PROXIES_SEEN and PROXIES_SEEN["indeed"] is None, PROXIES_SEEN
-assert any("jobPosting" in u and p for u, _, p in LI_CALLS), "description HK non récupérée via proxy"
+_row = {"sources": "linkedin", "snippet": "", "url": "https://www.linkedin.com/jobs/view/4400000099"}
+collect.fill_linkedin_descriptions([_row], 10)
+assert _row["snippet"].startswith("Build CV models"), _row
 assert any("Seoul" in e and "linkedin" in e for e in collect.errors)
 offers = collect.read_csv(tmp / "data" / "offers.csv")
 titles = sorted((o["company"], o["title"], o["location"]) for o in offers)
