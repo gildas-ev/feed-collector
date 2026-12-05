@@ -64,3 +64,14 @@ date,source,found,new,only_here
 2026-12-04,univ:HKU,1,0,1
 2026-12-04,univ:PolyU,179,0,179
 2026-12-04,TOTAL,912,68,employeurs_suivis=46;decouverts=2
+2026-12-05,ats:ashby,2,0,2
+2026-12-05,ats:lever,1,0,0
+2026-12-05,ats:smartrecruiters,43,0,37
+2026-12-05,ats:workday,13,0,11
+2026-12-05,jobspy:indeed,31,3,20
+2026-12-05,linkedin,440,71,424
+2026-12-05,mycareersfuture,94,0,92
+2026-12-05,univ:CityU,6,0,6
+2026-12-05,univ:HKU,1,0,1
+2026-12-05,univ:PolyU,41,0,41
+2026-12-05,TOTAL,652,74,employeurs_suivis=46;decouverts=0
