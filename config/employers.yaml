@@ -72,8 +72,8 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
-  last_ok: '2026-12-02'
+  fail_count: 0
+  last_ok: '2026-12-05'
 - ats: workday
   host: hitachi.wd1.myworkdayjobs.com
   tenant: hitachi
@@ -91,7 +91,8 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 0
+  last_ok: '2026-12-05'
 - ats: workday
   host: visa.wd5.myworkdayjobs.com
   tenant: visa
@@ -148,6 +149,8 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-05'
 - ats: workday
   host: ocbc.wd102.myworkdayjobs.com
   tenant: ocbc
@@ -251,7 +254,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-01'
+  last_ok: '2026-12-05'
 - ats: workday
   host: gartner.wd5.myworkdayjobs.com
   tenant: gartner
@@ -403,3 +406,5 @@ employers:
   added: '2026-12-04'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-05'
