@@ -2,7 +2,8 @@ name: Collecte des offres
 
 on:
   schedule:
-    - cron: "7 16 * * *"    # 17h07 à Paris : GitHub retarde souvent les tâches programmées de plusieurs heures, il faut de la marge avant le tri de 3h30
+    - cron: "7 16 * * *"    # 17h07 Paris
+    - cron: "37 3 * * *"    # 4h37 Paris : second passage, GitHub retarde souvent de 6 à 13 h ; garantit un fichier frais avant le tri de 3h30
   workflow_dispatch:        # lancement manuel depuis l'onglet Actions
     inputs:
       hours_old:
