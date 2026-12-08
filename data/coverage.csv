@@ -97,3 +97,11 @@ date,source,found,new,only_here
 2026-12-06,univ:HKU,1,0,1
 2026-12-06,univ:PolyU,41,0,41
 2026-12-06,TOTAL,487,106,employeurs_suivis=46;decouverts=0
+2026-12-08,ats:ashby,2,0,2
+2026-12-08,ats:lever,1,0,1
+2026-12-08,ats:smartrecruiters,40,0,39
+2026-12-08,ats:workday,23,3,23
+2026-12-08,jobspy:indeed,14,12,8
+2026-12-08,linkedin,235,147,228
+2026-12-08,univ:PolyU,40,0,40
+2026-12-08,TOTAL,348,156,employeurs_suivis=47;decouverts=1
