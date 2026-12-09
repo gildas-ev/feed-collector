@@ -196,7 +196,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-02'
 - ats: smartrecruiters
   slug: LVMH2
@@ -443,6 +443,22 @@ employers:
   tenant: christies
   site: Christies_Careers
   name: Christie's
+  added: '2026-12-09'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-09'
+- ats: workday
+  host: ensigninfosecurity.wd3.myworkdayjobs.com
+  tenant: ensigninfosecurity
+  site: Ensign_Careers
+  name: Ensign Infosecurity
+  added: '2026-12-09'
+  via: auto
+  active: true
+- ats: ashby
+  slug: Plaud
+  name: Plaud
   added: '2026-12-09'
   via: auto
   active: true
