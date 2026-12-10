@@ -528,6 +528,7 @@ class JobsDBClient:
         self.forbidden = 0
         self.session = None
         self._last = 0.0
+        self.trace: list[str] = []   # statut de chaque refus, pour comprendre un blocage
 
     def new_session(self):
         from curl_cffi import requests as creq
@@ -545,7 +546,14 @@ class JobsDBClient:
         self._wait()
         self.requests_done += 1
         try:
-            return self.session.get(url, params=params, headers=headers)
+            r = self.session.get(url, params=params, headers=headers)
+            if r.status_code != 200:
+                h = {k.lower(): v for k, v in r.headers.items()}
+                body = (r.text or "")[:3000]
+                kind = ("challenge Cloudflare" if h.get("cf-mitigated") == "challenge" or "Just a moment" in body
+                        else "Cloudflare" if "cloudflare" in h.get("server", "").lower() else h.get("server", "?"))
+                self.trace.append(f"{'accueil' if url == JOBSDB_HOME else 'api'} {r.status_code} {kind}")
+            return r
         finally:
             self._last = time.time()
 
@@ -553,7 +561,7 @@ class JobsDBClient:
         self.forbidden += 1
         self.session = None          # nouvelle session (et nouvelle adresse avec un proxy rotatif)
         if self.forbidden >= self.max_403:
-            raise JobsDBBlocked(f"403 x{self.forbidden} après {self.requests_done} requêtes")
+            raise JobsDBBlocked(f"403 x{self.forbidden} après {self.requests_done} requêtes [{' | '.join(self.trace[-4:])}]")
         time.sleep(self.cooldown * 3)
 
     def _open(self) -> bool:

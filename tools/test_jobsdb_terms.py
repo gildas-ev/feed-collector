@@ -1,4 +1,4 @@
-"""Compare des termes de recherche JobsDB : combien d'offres passent les filtres du dépôt et lesquelles sont dans le profil.
+"""(v2) Compare des termes de recherche JobsDB : combien d'offres passent les filtres du dépôt et lesquelles sont dans le profil.
 Lent par construction (pause de config/searches.yaml). Écrit data/jobsdb_test/summary.csv et titles.csv."""
 import csv
 import os
@@ -77,5 +77,5 @@ for name, rows in (("summary.csv", summary), ("titles.csv", titles)):
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-(out / "run.txt").write_text(f"{client.requests_done} requêtes, {stop}\n", encoding="utf-8")
+(out / "run.txt").write_text(f"{client.requests_done} requêtes, {stop}\nproxy: {bool(proxy)}\n" + "\n".join(client.trace) + "\n", encoding="utf-8")
 print(client.requests_done, "requêtes,", stop)
