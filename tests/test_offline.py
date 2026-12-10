@@ -87,6 +87,34 @@ def fake_li_get(url, params, proxy, tries=6):
 collect.li_get = fake_li_get
 collect.time.sleep = lambda s: None
 
+# --- JobsDB simulé (session curl_cffi remplacée)
+class FakeResp:
+    def __init__(self, status, data=None, headers=None):
+        self.status_code, self._data, self.headers, self.text = status, data, headers or {}, ""
+    def json(self):
+        return self._data
+
+JDB = {"calls": [], "mode": "ok"}
+
+def jdb_job(i, title="Machine Learning Intern"):
+    return {"id": str(9000 + i), "title": f"{title} {i}", "advertiser": {"description": "Delta HK Ltd"},
+            "locations": [{"label": "Kwun Tong, Kowloon"}], "listingDate": "2026-12-09T00:00:00Z",
+            "teaser": "Vision models", "bulletPoints": ["Python", "PyTorch"]}
+
+class FakeSession:
+    def get(self, url, params=None, headers=None):
+        JDB["calls"].append((url, dict(params or {})))
+        if JDB["mode"] == "403":
+            return FakeResp(403)
+        if url == collect.JOBSDB_HOME:
+            return FakeResp(200)
+        if params["keywords"] == "intern":
+            n = 30 if params["page"] == 1 else 5
+            return FakeResp(200, {"data": [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)]})
+        return FakeResp(200, {"data": []})
+
+collect.JobsDBClient.new_session = lambda self: FakeSession()
+
 os.environ["PROXY_URL"] = "http://u:p@proxy.example:8000"
 s1 = collect.run()
 assert "linkedin" not in PROXIES_SEEN and PROXIES_SEEN["indeed"] is None, PROXIES_SEEN
@@ -94,6 +122,10 @@ _row = {"sources": "linkedin", "snippet": "", "url": "https://www.linkedin.com/j
 collect.fill_linkedin_descriptions([_row], 10)
 assert _row["snippet"].startswith("Build CV models"), _row
 assert any("Seoul" in e and "linkedin" in e for e in collect.errors)
+jdb_offers = [o for o in collect.read_csv(tmp / "data" / "offers.csv") if "jobsdb" in o["sources"]]
+assert len(jdb_offers) == 35, len(jdb_offers)
+assert jdb_offers[0]["location"].endswith("Hong Kong") and "PyTorch" in jdb_offers[0]["snippet"], jdb_offers[0]
+assert all(p["pageSize"] == 30 for u, p in JDB["calls"] if u == collect.JOBSDB_API)
 offers = collect.read_csv(tmp / "data" / "offers.csv")
 titles = sorted((o["company"], o["title"], o["location"]) for o in offers)
 print("Offres :", *titles, sep="\n  ")
@@ -122,3 +154,26 @@ assert s2["nouvelles"] == 0, s2
 cov = collect.read_csv(tmp / "data" / "coverage.csv")
 print("Couverture :", *[(c["date"], c["source"], c["found"], c["new"], c["only_here"]) for c in cov], sep="\n  ")
 print("OK", s1, s2)
+
+# JobsDB, passage suivant : tout est déjà vu, une seule requête par terme
+JDB["calls"].clear()
+assert collect.from_jobsdb(cfg_jdb := collect.yaml.safe_load((tmp / "config" / "searches.yaml").read_text())["jobsdb"]) == []
+assert sum(u == collect.JOBSDB_API for u, _ in JDB["calls"]) == len(cfg_jdb["terms"]), JDB["calls"]
+
+# Plafond de requêtes : on s'arrête et on reprend au même terme la fois suivante
+JDB["calls"].clear()
+collect.from_jobsdb({**cfg_jdb, "max_requests": 3})
+st = collect.json.loads((tmp / "data" / "jobsdb_state.json").read_text())
+assert st["last_requests"] == 3 and "plafond" in st["last_stop"] and st["next_term"] == 2, st
+collect.from_jobsdb({**cfg_jdb, "max_requests": 2})
+st = collect.json.loads((tmp / "data" / "jobsdb_state.json").read_text())
+assert st["next_term"] == 3, st
+
+# 403 répétés : arrêt après max_403 refus, sans insister
+JDB["calls"].clear(); JDB["mode"] = "403"; collect.errors.clear()
+assert collect.from_jobsdb(cfg_jdb) == []
+assert len(JDB["calls"]) == cfg_jdb["max_403"], JDB["calls"]
+assert any("jobsdb" in e and "403" in e for e in collect.errors)
+st = collect.json.loads((tmp / "data" / "jobsdb_state.json").read_text())
+assert len(st["seen"]) == 35, "la mémoire des offres vues doit survivre à un blocage"
+print("JobsDB OK")

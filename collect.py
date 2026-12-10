@@ -20,6 +20,7 @@ import datetime as dt
 import hashlib
 import os
 import json
+import random
 import re
 import sys
 import time
@@ -496,30 +497,160 @@ def from_mycareersfuture(cfg: dict) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- JobsDB Hong Kong
+# Recherche publique du site (API JSON de la plateforme SEEK). Le site renvoie 403 aux clients HTTP de Python
+# (empreinte TLS) : on passe par curl_cffi, qui présente l'empreinte d'un vrai Chrome. Collecte lente et
+# incrémentale : pause réglable entre deux requêtes, plafond de requêtes par passage, arrêt dès qu'on retombe
+# sur des offres déjà vues, et reprise au terme suivant lors du passage suivant.
+
+JOBSDB_HOME = "https://hk.jobsdb.com/"
+JOBSDB_API = "https://hk.jobsdb.com/api/jobsearch/v5/search"
+JOBSDB_STATE = "jobsdb_state.json"
+
+
+class JobsDBBlocked(Exception):
+    """403 répétés : on s'arrête pour ce passage, sans insister."""
+
+
+class JobsDBBudget(Exception):
+    """Plafond de requêtes du passage atteint."""
+
+
+class JobsDBClient:
+    def __init__(self, cfg: dict, proxy: str):
+        self.cfg = cfg
+        self.proxy = proxy
+        self.cooldown = float(cfg.get("cooldown_s", 8))
+        self.jitter = float(cfg.get("cooldown_jitter_s", 4))
+        self.max_requests = int(cfg.get("max_requests", 40))
+        self.max_403 = int(cfg.get("max_403", 3))
+        self.requests_done = 0
+        self.forbidden = 0
+        self.session = None
+        self._last = 0.0
+
+    def new_session(self):
+        from curl_cffi import requests as creq
+        return creq.Session(impersonate=self.cfg.get("impersonate", "chrome"), timeout=40,
+                            proxies={"http": self.proxy, "https": self.proxy} if self.proxy else None)
+
+    def _wait(self) -> None:
+        delay = self.cooldown + random.uniform(0, self.jitter) - (time.time() - self._last)
+        if delay > 0:
+            time.sleep(delay)
+
+    def _get(self, url: str, params: dict | None, headers: dict):
+        if self.requests_done >= self.max_requests:
+            raise JobsDBBudget()
+        self._wait()
+        self.requests_done += 1
+        try:
+            return self.session.get(url, params=params, headers=headers)
+        finally:
+            self._last = time.time()
+
+    def _forbidden(self) -> None:
+        self.forbidden += 1
+        self.session = None          # nouvelle session (et nouvelle adresse avec un proxy rotatif)
+        if self.forbidden >= self.max_403:
+            raise JobsDBBlocked(f"403 x{self.forbidden} après {self.requests_done} requêtes")
+        time.sleep(self.cooldown * 3)
+
+    def _open(self) -> bool:
+        """Ouvre une session comme un navigateur : page d'accueil d'abord (cookies), puis l'API."""
+        self.session = self.new_session()
+        r = self._get(JOBSDB_HOME, None, {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                                          "Accept-Language": "en-HK,en;q=0.9"})
+        if r.status_code == 403:
+            self._forbidden()
+            return False
+        return True
+
+    def search(self, params: dict) -> dict:
+        for _ in range(4):
+            if self.session is None and not self._open():
+                continue
+            r = self._get(JOBSDB_API, params, {
+                "Accept": "application/json", "Accept-Language": "en-HK,en;q=0.9",
+                "Referer": f"https://hk.jobsdb.com/jobs?keywords={requests.utils.quote(params.get('keywords', ''))}",
+                "seek-request-brand": "jobsdb", "seek-request-country": "HK", "X-Seek-Site": "Chalice"})
+            if r.status_code == 200:
+                self.forbidden = 0
+                return r.json()
+            if r.status_code == 429:   # on respecte la pause demandée par le site
+                retry = r.headers.get("Retry-After", "")
+                time.sleep(min(int(retry) if retry.isdigit() else self.cooldown * 10, 300))
+                continue
+            if r.status_code == 403:
+                self._forbidden()
+                continue
+            raise RuntimeError(f"HTTP {r.status_code} {JOBSDB_API} : {r.text[:150]!r}")
+        raise JobsDBBlocked(f"échecs répétés après {self.requests_done} requêtes")
+
+
+def jobsdb_offer(j: dict) -> dict:
+    locs = j.get("locations") or [{}]
+    loc = (locs[0] or {}).get("label") or ""
+    if "hong kong" not in loc.lower():
+        loc = f"{loc}, Hong Kong" if loc else "Hong Kong"   # les libellés JobsDB sont des quartiers (Kwun Tong…)
+    teaser = " ".join([j.get("teaser") or ""] + list(j.get("bulletPoints") or []))
+    company = (j.get("advertiser") or {}).get("description") or j.get("companyName") or ""
+    return make_offer("jobsdb", j.get("title"), company, loc, f"https://hk.jobsdb.com/job/{j.get('id', '')}", "",
+                      j.get("listingDate") or "", teaser)
+
+
 def from_jobsdb(cfg: dict) -> list[dict]:
-    out = []
-    for term in cfg.get("terms", ["intern"]):
-        for page in range(1, cfg.get("max_pages", 5) + 1):
-            url = ("https://hk.jobsdb.com/api/jobsearch/v5/search?siteKey=HK-Main&sourcesystem=houston&locale=en-HK"
-                   f"&pageSize=100&page={page}&keywords={requests.utils.quote(term)}&sortmode=ListedDate")
-            try:
-                data = get_json(url, proxy=proxy_for_country(os.environ.get("PROXY_URL", "").strip(), "hk"),
-                                headers={"Referer": "https://hk.jobsdb.com/", "Origin": "https://hk.jobsdb.com",
-                                         "Accept-Language": "en-HK,en;q=0.9", "seek-request-brand": "jobsdb",
-                                         "seek-request-country": "HK", "X-Seek-Site": "Chalice"})
-            except Exception as exc:
-                log_error(f"jobsdb '{term}' p{page}", exc)
+    proxy = proxy_for_country(os.environ.get("PROXY_URL", "").strip(), "hk") if cfg.get("use_proxy", True) else ""
+    state_path = DATA / JOBSDB_STATE
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    seen: dict[str, str] = state.get("seen", {})
+    terms = list(cfg.get("terms", ["intern"]))
+    start = int(state.get("next_term", 0)) % max(len(terms), 1)
+    client = JobsDBClient(cfg, proxy)
+    out: list[dict] = []
+    today = dt.date.today().isoformat()
+    next_term, stop = 0, "terminé"
+
+    try:
+        for k in range(len(terms)):
+            i = (start + k) % len(terms)
+            next_term = i
+            if out_of_time():
+                stop = "budget temps"
                 break
-            jobs = data.get("data") or []
-            for j in jobs:
-                locs = j.get("locations") or [{}]
-                jid = j.get("id") or ""
-                out.append(make_offer("jobsdb", j.get("title"), (j.get("advertiser") or {}).get("description") or j.get("companyName"),
-                                      (locs[0] or {}).get("label") or "Hong Kong", f"https://hk.jobsdb.com/job/{jid}", "",
-                                      j.get("listingDate") or "", j.get("teaser") or ""))
-            if len(jobs) < 100:
-                break
-            time.sleep(2)
+            for page in range(1, int(cfg.get("max_pages_per_term", 5)) + 1):
+                data = client.search({"siteKey": "HK-Main", "sourcesystem": "houston", "locale": "en-HK",
+                                      "keywords": terms[i], "page": page, "pageSize": int(cfg.get("page_size", 30)),
+                                      "sortmode": "ListedDate", "daterange": int(cfg.get("daterange_days", 14))})
+                jobs = data.get("data") or []
+                fresh = [j for j in jobs if str(j.get("id")) not in seen]
+                for j in fresh:
+                    seen[str(j.get("id"))] = today
+                    out.append(jobsdb_offer(j))
+                # tri par date : une page sans nouveauté veut dire qu'on a rattrapé le passage précédent
+                if not fresh or len(jobs) < int(cfg.get("page_size", 30)):
+                    break
+        else:
+            next_term = 0
+    except JobsDBBudget:
+        stop = "plafond de requêtes atteint, reprise au prochain passage"
+    except JobsDBBlocked as exc:
+        stop = f"bloqué ({exc})"
+        log_error(f"jobsdb '{terms[next_term]}'", f"{exc}, reprise au prochain passage")
+    except Exception as exc:
+        stop = f"erreur {exc!r}"[:200]
+        log_error(f"jobsdb '{terms[next_term]}'", exc)
+
+    keep = (dt.date.today() - dt.timedelta(days=int(cfg.get("seen_keep_days", 60)))).isoformat()
+    state = {"next_term": next_term, "last_run": dt.datetime.now().isoformat(timespec="seconds"),
+             "last_stop": stop, "last_requests": client.requests_done, "last_offers": len(out),
+             "seen": {k: v for k, v in seen.items() if v >= keep}}
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"jobsdb : {len(out)} offres nouvelles, {client.requests_done} requêtes, {stop}")
     return out
 
 
