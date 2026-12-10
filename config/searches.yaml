@@ -45,13 +45,17 @@ google_terms:
 # Chaque passage reprend où le précédent s'est arrêté (data/jobsdb_state.json) et s'arrête dès qu'il retombe sur des offres déjà vues.
 jobsdb:
   enabled: true
-  terms: [intern, internship, "off-cycle", "summer intern 2027", "spring intern", "research assistant", trainee]
+  # Choisis le 10/12 (tools/test_jobsdb_terms.py, 31 termes testés, data/jobsdb_test/) : la recherche JobsDB lit aussi
+  # les descriptions, donc « machine learning intern » ramène déjà quant, fintech, data et logiciel. Les termes larges
+  # (intern, internship, trainee, 實習生, machine learning…) noient le profil dans le bruit ; off-cycle ne donne rien.
+  terms: ["machine learning intern", "software engineer intern", "quant intern", "fintech intern",
+          "data engineer intern", "AI intern", "research intern"]
   cooldown_s: 8            # pause minimale entre deux requêtes (secondes)
   cooldown_jitter_s: 4     # + pause aléatoire de 0 à N secondes
   max_requests: 40         # plafond par passage (2 passages par jour) : environ 7 minutes au rythme ci-dessus
-  max_pages_per_term: 5
+  max_pages_per_term: 7     # « machine learning intern » : ~190 offres sur 30 jours, soit 7 pages au premier passage
   page_size: 30
-  daterange_days: 14       # offres publiées depuis N jours
+  daterange_days: 30       # offres publiées depuis N jours (ensuite, arrêt dès les offres déjà vues)
   max_403: 3               # après 3 refus de suite, on arrête pour ce passage
   use_proxy: true          # via PROXY_URL, ciblé Hong Kong
   impersonate: chrome      # empreinte navigateur présentée par curl_cffi
