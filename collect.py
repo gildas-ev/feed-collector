@@ -575,16 +575,30 @@ class JobsDBClient:
         return True
 
     def search(self, params: dict) -> dict:
+        html_mode = self.cfg.get("mode", "html") == "html"
         for _ in range(4):
             if self.session is None and not self._open():
                 continue
-            r = self._get(JOBSDB_API, params, {
-                "Accept": "application/json", "Accept-Language": "en-HK,en;q=0.9",
-                "Referer": f"https://hk.jobsdb.com/jobs?keywords={requests.utils.quote(params.get('keywords', ''))}",
-                "seek-request-brand": "jobsdb", "seek-request-country": "HK", "X-Seek-Site": "Chalice"})
+            if html_mode:   # page de résultats publique : les offres y sont incluses en JSON (SEEK_REDUX_DATA)
+                q = {"keywords": params["keywords"], "page": params["page"], "sortmode": params.get("sortmode", "ListedDate")}
+                if params.get("daterange"):
+                    q["daterange"] = params["daterange"]
+                r = self._get(JOBSDB_HOME + "jobs", q, {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                                                         "Accept-Language": "en-HK,en;q=0.9", "Referer": JOBSDB_HOME})
+            else:
+                r = self._get(JOBSDB_API, params, {
+                    "Accept": "application/json", "Accept-Language": "en-HK,en;q=0.9",
+                    "Referer": f"https://hk.jobsdb.com/jobs?keywords={requests.utils.quote(params.get('keywords', ''))}",
+                    "seek-request-brand": "jobsdb", "seek-request-country": "HK", "X-Seek-Site": "Chalice"})
             if r.status_code == 200:
                 self.forbidden = 0
-                return r.json()
+                if not html_mode:
+                    return r.json()
+                data = parse_jobsdb_html(r.text)
+                if data is None:
+                    self.trace.append("html 200 sans données : " + re.sub(r"\s+", " ", r.text[:300]))
+                    raise RuntimeError("page de résultats JobsDB illisible (format changé ?)")
+                return data
             if r.status_code == 429:   # on respecte la pause demandée par le site
                 retry = r.headers.get("Retry-After", "")
                 time.sleep(min(int(retry) if retry.isdigit() else self.cooldown * 10, 300))
@@ -592,8 +606,52 @@ class JobsDBClient:
             if r.status_code == 403:
                 self._forbidden()
                 continue
-            raise RuntimeError(f"HTTP {r.status_code} {JOBSDB_API} : {r.text[:150]!r}")
+            raise RuntimeError(f"HTTP {r.status_code} JobsDB : {r.text[:150]!r}")
         raise JobsDBBlocked(f"échecs répétés après {self.requests_done} requêtes")
+
+
+def _find_jobs(node, depth: int = 0):
+    """Cherche dans le JSON de la page la liste d'offres (objets avec id, title et listingDate)."""
+    if depth > 12:
+        return None
+    if isinstance(node, list) and node and all(isinstance(x, dict) for x in node) \
+            and all("id" in x and "title" in x for x in node[:3]) and any("listingDate" in x or "advertiser" in x for x in node[:3]):
+        return node
+    children = node.values() if isinstance(node, dict) else node if isinstance(node, list) else []
+    for c in children:
+        found = _find_jobs(c, depth + 1)
+        if found is not None:
+            return found
+    return None
+
+
+def _find_key(node, key: str, depth: int = 0):
+    if depth > 12:
+        return None
+    if isinstance(node, dict):
+        if key in node and isinstance(node[key], int):
+            return node[key]
+        node = node.values()
+    if isinstance(node, (list, type({}.values()))):
+        for c in node:
+            v = _find_key(c, key, depth + 1)
+            if v is not None:
+                return v
+    return None
+
+
+def parse_jobsdb_html(html: str) -> dict | None:
+    m = re.search(r"window\.SEEK_REDUX_DATA\s*=\s*", html)
+    if not m:
+        return None
+    try:
+        blob, _ = json.JSONDecoder().raw_decode(html[m.end():].replace("undefined", "null"))
+    except ValueError:
+        return None
+    jobs = _find_jobs(blob)
+    if jobs is None:
+        return {"data": [], "totalCount": _find_key(blob, "totalCount") or 0} if _find_key(blob, "totalCount") == 0 else None
+    return {"data": jobs, "totalCount": _find_key(blob, "totalCount")}
 
 
 def jobsdb_offer(j: dict) -> dict:
@@ -639,7 +697,9 @@ def from_jobsdb(cfg: dict) -> list[dict]:
                     seen[str(j.get("id"))] = today
                     out.append(jobsdb_offer(j))
                 # tri par date : une page sans nouveauté veut dire qu'on a rattrapé le passage précédent
-                if not fresh or len(jobs) < int(cfg.get("page_size", 30)):
+                total = data.get("totalCount")
+                got = (got if page > 1 else 0) + len(jobs)
+                if not fresh or not jobs or (isinstance(total, int) and got >= total):
                     break
         else:
             next_term = 0

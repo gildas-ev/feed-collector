@@ -55,6 +55,7 @@ jobsdb:
   max_403: 3               # après 3 refus de suite, on arrête pour ce passage
   use_proxy: true          # via PROXY_URL, ciblé Hong Kong
   impersonate: chrome      # empreinte navigateur présentée par curl_cffi
+  mode: html               # html = page de résultats publique ; api = API JSON (403 Cloudflare depuis GitHub, testé le 10/12)
   seen_keep_days: 60       # durée de mémoire des offres déjà vues
 
 zones:

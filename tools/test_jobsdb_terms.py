@@ -1,4 +1,4 @@
-"""(v2) Compare des termes de recherche JobsDB : combien d'offres passent les filtres du dépôt et lesquelles sont dans le profil.
+"""(v3, page de résultats HTML) Compare des termes de recherche JobsDB : combien d'offres passent les filtres du dépôt et lesquelles sont dans le profil.
 Lent par construction (pause de config/searches.yaml). Écrit data/jobsdb_test/summary.csv et titles.csv."""
 import csv
 import os
@@ -58,7 +58,9 @@ for term in TERMS:
                                "classification": (cls.get("classification") or {}).get("description", ""),
                                "sub": (cls.get("subclassification") or {}).get("description", ""),
                                "date": o["date_posted"], "work": ";".join(j.get("workTypes") or [])})
-            if len(jobs) < 30:
+            total = data.get("totalCount")
+            got = (got if page > 1 else 0) + len(jobs)
+            if not jobs or (isinstance(total, int) and got >= total):
                 break
     except collect.JobsDBBlocked as exc:
         st["status"], stop = f"bloqué {exc}", f"bloqué {exc}"

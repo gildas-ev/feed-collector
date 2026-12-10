@@ -110,8 +110,14 @@ class FakeSession:
             return FakeResp(200)
         if params["keywords"] == "intern":
             n = 30 if params["page"] == 1 else 5
-            return FakeResp(200, {"data": [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)]})
-        return FakeResp(200, {"data": []})
+            data = {"data": [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)], "totalCount": 35}
+        else:
+            data = {"data": [], "totalCount": 0}
+        if url == collect.JOBSDB_HOME + "jobs":   # page de résultats : JSON inclus dans le HTML
+            r = FakeResp(200)
+            r.text = "<script>window.SEEK_REDUX_DATA = " + collect.json.dumps({"results": {"results": {"jobs": data["data"]}, "totalCount": data["totalCount"]}}) + ";</script>"
+            return r
+        return FakeResp(200, data)
 
 collect.JobsDBClient.new_session = lambda self: FakeSession()
 
@@ -158,7 +164,12 @@ print("OK", s1, s2)
 # JobsDB, passage suivant : tout est déjà vu, une seule requête par terme
 JDB["calls"].clear()
 assert collect.from_jobsdb(cfg_jdb := collect.yaml.safe_load((tmp / "config" / "searches.yaml").read_text())["jobsdb"]) == []
-assert sum(u == collect.JOBSDB_API for u, _ in JDB["calls"]) == len(cfg_jdb["terms"]), JDB["calls"]
+assert sum(u == collect.JOBSDB_HOME + "jobs" for u, _ in JDB["calls"]) == len(cfg_jdb["terms"]), JDB["calls"]
+
+# Mode API (même logique)
+JDB["calls"].clear()
+assert collect.from_jobsdb({**cfg_jdb, "mode": "api"}) == []
+assert any(u == collect.JOBSDB_API for u, _ in JDB["calls"])
 
 # Plafond de requêtes : on s'arrête et on reprend au même terme la fois suivante
 JDB["calls"].clear()
