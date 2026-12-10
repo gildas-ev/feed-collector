@@ -141,7 +141,8 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 0
+  last_ok: '2026-12-10'
 - ats: workday
   host: razer.wd3.myworkdayjobs.com
   tenant: razer
@@ -258,7 +259,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-09'
+  last_ok: '2026-12-10'
 - ats: workday
   host: gartner.wd5.myworkdayjobs.com
   tenant: gartner
@@ -427,7 +428,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-08'
+  last_ok: '2026-12-10'
 - ats: workday
   host: sggovterp.wd102.myworkdayjobs.com
   tenant: sggovterp
@@ -436,8 +437,8 @@ employers:
   added: '2026-12-09'
   via: auto
   active: true
-  fail_count: 1
-  last_ok: '2026-12-09'
+  fail_count: 0
+  last_ok: '2026-12-10'
 - ats: workday
   host: christies.wd3.myworkdayjobs.com
   tenant: christies
@@ -481,3 +482,27 @@ employers:
   active: true
   fail_count: 0
   last_ok: '2026-12-10'
+- ats: workday
+  host: pinebridge.wd5.myworkdayjobs.com
+  tenant: pinebridge
+  site: PineBridge_Career_Site
+  name: PineBridge Investments
+  added: '2026-12-10'
+  via: auto
+  active: true
+- ats: workday
+  host: ag.wd3.myworkdayjobs.com
+  tenant: ag
+  site: Airbus
+  name: Airbus
+  added: '2026-12-10'
+  via: auto
+  active: true
+- ats: workday
+  host: johnsonelectric.wd3.myworkdayjobs.com
+  tenant: johnsonelectric
+  site: Career_JE
+  name: Johnson Electric
+  added: '2026-12-10'
+  via: auto
+  active: true
