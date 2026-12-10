@@ -108,7 +108,7 @@ class FakeSession:
             return FakeResp(403)
         if url == collect.JOBSDB_HOME:
             return FakeResp(200)
-        if params["keywords"] == "intern":
+        if params["keywords"] == "machine learning intern":
             n = 30 if params["page"] == 1 else 5
             data = {"data": [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)], "totalCount": 35}
         else:
