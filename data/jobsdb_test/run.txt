@@ -1,1 +1,5 @@
-6 requêtes, bloqué 403 x3 après 6 requêtes
+6 requêtes, bloqué 403 x3 après 6 requêtes [api 403 Cloudflare | api 403 Cloudflare | api 403 Cloudflare]
+proxy: True
+api 403 Cloudflare
+api 403 Cloudflare
+api 403 Cloudflare
