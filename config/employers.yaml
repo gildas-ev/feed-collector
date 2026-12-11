@@ -117,6 +117,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
+  fail_count: 1
 - ats: smartrecruiters
   slug: InformaGroupPlc
   name: Informa
@@ -458,7 +459,7 @@ employers:
   added: '2026-12-09'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
 - ats: ashby
   slug: Plaud
   name: Plaud
