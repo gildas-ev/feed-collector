@@ -37,7 +37,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: ntu.wd3.myworkdayjobs.com
   tenant: ntu
@@ -63,7 +63,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: singpost.wd3.myworkdayjobs.com
   tenant: singpost
@@ -92,7 +92,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: visa.wd5.myworkdayjobs.com
   tenant: visa
@@ -108,7 +108,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: illumina.wd1.myworkdayjobs.com
   tenant: illumina
@@ -124,7 +124,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: smartrecruiters
   slug: AccorCorpo
   name: Accor
@@ -132,7 +132,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: abb.wd3.myworkdayjobs.com
   tenant: abb
@@ -162,7 +162,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
   tenant: gsknch
@@ -178,7 +178,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: td.wd3.myworkdayjobs.com
   tenant: td
@@ -206,7 +206,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: capitaland.wd3.myworkdayjobs.com
   tenant: capitaland
@@ -234,6 +234,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
+  fail_count: 1
 - ats: smartrecruiters
   slug: AECOM2
   name: AECOM
@@ -241,7 +242,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: alcon.wd5.myworkdayjobs.com
   tenant: alcon
@@ -259,7 +260,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: gartner.wd5.myworkdayjobs.com
   tenant: gartner
@@ -268,7 +269,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
 - ats: workday
   host: knightfrank.wd103.myworkdayjobs.com
   tenant: knightfrank
@@ -286,7 +287,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: djeholdings.wd5.myworkdayjobs.com
   tenant: djeholdings
@@ -332,7 +333,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: jd.wd103.myworkdayjobs.com
   tenant: jd
@@ -375,7 +376,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: smartrecruiters
   slug: Aumovio
   name: Aumovio
@@ -383,7 +384,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: ashby
   slug: GoVenti
   name: Venti Technologies
@@ -391,7 +392,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: dxctechnology.wd1.myworkdayjobs.com
   tenant: dxctechnology
@@ -438,7 +439,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: christies.wd3.myworkdayjobs.com
   tenant: christies
@@ -448,7 +449,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: ensigninfosecurity.wd3.myworkdayjobs.com
   tenant: ensigninfosecurity
@@ -465,7 +466,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: smartrecruiters
   slug: IQEQ
   name: IQ-EQ
@@ -473,7 +474,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: ashby
   slug: grvt
   name: GRVT TECHNOLOGIES
@@ -481,7 +482,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-11'
 - ats: workday
   host: pinebridge.wd5.myworkdayjobs.com
   tenant: pinebridge
@@ -490,6 +491,8 @@ employers:
   added: '2026-12-10'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-11'
 - ats: workday
   host: ag.wd3.myworkdayjobs.com
   tenant: ag
@@ -506,3 +509,13 @@ employers:
   added: '2026-12-10'
   via: auto
   active: true
+- ats: workday
+  host: fticonsulting.wd108.myworkdayjobs.com
+  tenant: fticonsulting
+  site: FTIConsultingCareers
+  name: FTI Consulting, Inc.
+  added: '2026-12-11'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-11'
