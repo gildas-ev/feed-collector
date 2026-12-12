@@ -722,8 +722,9 @@ def fill_jobsdb_descriptions(new_rows: list[dict], history: dict, cfg: dict) -> 
     def short(r):
         return "jobsdb" in r.get("sources", "") and len(r.get("snippet", "")) < 300 and "hk.jobsdb.com/job/" in r.get("url", "")
     todo = [r for r in new_rows if short(r)]
+    keep_old = cfg.get("_still_relevant") or (lambda title: True)   # anciennes offres que les filtres actuels gardent
     todo += [r for r in sorted(history.values(), key=lambda r: r.get("first_seen", ""), reverse=True)
-             if r["key"] not in new_keys and r.get("first_seen", "") >= recent and short(r)]
+             if r["key"] not in new_keys and r.get("first_seen", "") >= recent and short(r) and keep_old(r["title"])]
     todo = todo[:limit]
     client.max_requests = client.requests_done + len(todo) + 2
     got, stop, old_touched = 0, "", {}
@@ -1053,7 +1054,10 @@ def run(skip_jobspy: bool = False) -> dict:
         new_rows.append(row)
 
     if (cfg.get("jobsdb") or {}).get("enabled"):
-        off_topic = fill_jobsdb_descriptions(new_rows, history, {**cfg["jobsdb"], "_universities": cfg.get("universities")})
+        def still_relevant(title: str) -> bool:
+            return bool(title_rescue and title_rescue.search(title)) and not title_bad.search(title)
+        off_topic = fill_jobsdb_descriptions(new_rows, history, {**cfg["jobsdb"], "_universities": cfg.get("universities"),
+                                                                 "_still_relevant": still_relevant})
         for r in [r for r in new_rows if r["key"] in off_topic]:
             excluded.append({**r, "source": r["sources"]})
             del history[r["key"]]
