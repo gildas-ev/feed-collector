@@ -1,0 +1,5 @@
+96363608 : 4000 caractères (bloc jobAdDetails : True) | "Programme duration: 3–6 months, starting in 2027 Who qualifies: Final-year students working towards a Bachelor's, Master's or PhD Qube Research & Technologies ("
+96292563 : 2672 caractères (bloc jobAdDetails : True) | 'Applications are invited for: Department of Mechanical and Automation Engineering Research Assistant(s) (Ref: 2600022C) (Closing Date: January 4, 2027) Launched'
+96405355 : 2725 caractères (bloc jobAdDetails : True) | 'Company Description The Bosch Group is a leading global supplier of technology and services. It employs roughly 413,000 associates worldwide (as of December 31,'
+96389722 : 1372 caractères (bloc jobAdDetails : True) | 'Intern, Risk Management (Model Risk) Department：Risk ManagementPublish Time： 2026/12/09Location：Hong Kong Responsibilities Assist with maintaining the MRM frame'
+refus : 
