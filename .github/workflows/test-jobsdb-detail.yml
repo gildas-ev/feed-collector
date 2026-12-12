@@ -1,0 +1,36 @@
+name: Test des pages d offres JobsDB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/test_jobsdb_detail.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python tools/test_jobsdb_detail.py
+        env:
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+      - name: Enregistrer les résultats
+        if: always()
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          git add data/jobsdb_test
+          git diff --cached --quiet || git commit -m "Test des pages JobsDB $(date -u +%F)"
+          git pull --rebase -X theirs origin main || true
+          git push

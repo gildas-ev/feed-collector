@@ -506,6 +506,7 @@ def from_mycareersfuture(cfg: dict) -> list[dict]:
 JOBSDB_HOME = "https://hk.jobsdb.com/"
 JOBSDB_API = "https://hk.jobsdb.com/api/jobsearch/v5/search"
 JOBSDB_STATE = "jobsdb_state.json"
+_JOBSDB_CLIENT = None   # session ouverte par from_jobsdb, réutilisée pour les descriptions
 
 
 class JobsDBBlocked(Exception):
@@ -573,6 +574,25 @@ class JobsDBClient:
             self._forbidden()
             return False
         return True
+
+    def page(self, url: str) -> str:
+        for _ in range(4):
+            if self.session is None and not self._open():
+                continue
+            r = self._get(url, None, {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                                      "Accept-Language": "en-HK,en;q=0.9", "Referer": JOBSDB_HOME + "jobs"})
+            if r.status_code == 200:
+                self.forbidden = 0
+                return r.text
+            if r.status_code == 429:
+                retry = r.headers.get("Retry-After", "")
+                time.sleep(min(int(retry) if retry.isdigit() else self.cooldown * 10, 300))
+                continue
+            if r.status_code == 403:
+                self._forbidden()
+                continue
+            raise RuntimeError(f"HTTP {r.status_code}")
+        raise JobsDBBlocked(f"échecs répétés après {self.requests_done} requêtes")
 
     def search(self, params: dict) -> dict:
         html_mode = self.cfg.get("mode", "html") == "html"
@@ -654,6 +674,100 @@ def parse_jobsdb_html(html: str) -> dict | None:
     return {"data": jobs, "totalCount": _find_key(blob, "totalCount")}
 
 
+def parse_jobsdb_detail(html: str) -> str:
+    """Texte complet d'une annonce JobsDB (page publique /job/<id>)."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    node = soup.select_one('[data-automation="jobAdDetails"]')
+    if node:
+        return clean_text(node.get_text(" ", strip=True), 4000)
+    m = re.search(r"window\.SEEK_REDUX_DATA\s*=\s*", html)
+    if m:   # repli : le texte de l'annonce est dans le JSON de la page, en HTML
+        try:
+            blob, _ = json.JSONDecoder().raw_decode(html[m.end():].replace("undefined", "null"))
+        except ValueError:
+            blob = None
+        best = ""
+
+        def walk(n, depth=0):
+            nonlocal best
+            if depth > 14:
+                return
+            if isinstance(n, dict):
+                c = n.get("content")
+                if isinstance(c, str) and len(c) > len(best):
+                    best = c
+                for v in n.values():
+                    walk(v, depth + 1)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v, depth + 1)
+        walk(blob)
+        if best:
+            return clean_text(BeautifulSoup(best, "html.parser").get_text(" ", strip=True), 4000)
+    return ""
+
+
+def fill_jobsdb_descriptions(new_rows: list[dict], history: dict, cfg: dict) -> set[str]:
+    """Description complète des offres JobsDB (les extraits de la recherche font une phrase), au même rythme lent
+    que la recherche. Les nouvelles offres d'abord, puis celles des 14 derniers jours restées sans description.
+    Renvoie les clés des nouveaux postes de recherche universitaires hors thématique, à écarter."""
+    client = _JOBSDB_CLIENT
+    limit = int(cfg.get("descriptions_max", 80))
+    if client is None or limit <= 0:
+        return set()
+    recent = (dt.date.today() - dt.timedelta(days=14)).isoformat()
+    new_keys = {r["key"] for r in new_rows}
+
+    def short(r):
+        return "jobsdb" in r.get("sources", "") and len(r.get("snippet", "")) < 300 and "hk.jobsdb.com/job/" in r.get("url", "")
+    todo = [r for r in new_rows if short(r)]
+    todo += [r for r in sorted(history.values(), key=lambda r: r.get("first_seen", ""), reverse=True)
+             if r["key"] not in new_keys and r.get("first_seen", "") >= recent and short(r)]
+    todo = todo[:limit]
+    client.max_requests = client.requests_done + len(todo) + 2
+    got, stop, old_touched = 0, "", {}
+    for r in todo:
+        if out_of_time():
+            stop = "budget temps"
+            break
+        jid = re.search(r"/job/(\d+)", r["url"]).group(1)
+        try:
+            text = parse_jobsdb_detail(client.page(f"{JOBSDB_HOME}job/{jid}"))
+        except (JobsDBBlocked, JobsDBBudget) as exc:
+            stop = f"arrêt : {exc}"
+            break
+        except Exception as exc:
+            log_error("description jobsdb", f"{r['url']} : {exc!r}"[:200])
+            continue
+        if len(text) >= 200:
+            r["snippet"] = text
+            got += 1
+            if r["key"] not in new_keys:
+                old_touched.setdefault(r["first_seen"], {})[r["key"]] = text
+    # les offres déjà livrées les jours précédents : on complète aussi leur fichier du jour
+    for day, texts in old_touched.items():
+        f = DATA / "new" / f"{day}.csv"
+        rows = read_csv(f)
+        for row in rows:
+            if row.get("key") in texts:
+                row["snippet"] = texts[row["key"]]
+        if rows:
+            write_csv(f, rows, NEW_FIELDS)
+    n_old = sum(len(v) for v in old_touched.values())
+    if todo:
+        log_error("descriptions jobsdb", f"{got}/{len(todo)} descriptions récupérées, dont {n_old} pour des offres déjà livrées"
+                  + (f", {stop}" if stop else ""))
+
+    # postes de recherche universitaires : gardés seulement si l'annonce complète parle d'IA, de données…
+    u = cfg.get("_universities") or {}
+    if not u.get("role_regex") or not u.get("relevance_regex"):
+        return set()
+    role, rel = re.compile(u["role_regex"]), re.compile(u["relevance_regex"])
+    return {r["key"] for r in new_rows if r.get("sources") == "jobsdb" and role.search(r["title"])
+            and len(r.get("snippet", "")) >= 300 and not rel.search(r["title"] + " " + r["snippet"])}
+
+
 def jobsdb_offer(j: dict) -> dict:
     locs = j.get("locations") or [{}]
     loc = (locs[0] or {}).get("label") or ""
@@ -676,6 +790,8 @@ def from_jobsdb(cfg: dict) -> list[dict]:
     terms = list(cfg.get("terms", ["intern"]))
     start = int(state.get("next_term", 0)) % max(len(terms), 1)
     client = JobsDBClient(cfg, proxy)
+    global _JOBSDB_CLIENT
+    _JOBSDB_CLIENT = client
     out: list[dict] = []
     today = dt.date.today().isoformat()
     next_term, stop = 0, "terminé"
@@ -936,6 +1052,12 @@ def run(skip_jobspy: bool = False) -> dict:
         history[key] = row
         new_rows.append(row)
 
+    if (cfg.get("jobsdb") or {}).get("enabled"):
+        off_topic = fill_jobsdb_descriptions(new_rows, history, {**cfg["jobsdb"], "_universities": cfg.get("universities")})
+        for r in [r for r in new_rows if r["key"] in off_topic]:
+            excluded.append({**r, "source": r["sources"]})
+            del history[r["key"]]
+        new_rows = [r for r in new_rows if r["key"] not in off_topic]
     fill_linkedin_descriptions(new_rows, int(cfg.get("linkedin_new_descriptions_max", 400)))
     write_csv(DATA / "offers.csv", sorted(history.values(), key=lambda r: (r["first_seen"], r["company"])), OFFER_FIELDS)
     # plusieurs collectes le même jour : on complète le fichier du jour au lieu de l'écraser

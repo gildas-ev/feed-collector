@@ -108,9 +108,19 @@ class FakeSession:
             return FakeResp(403)
         if url == collect.JOBSDB_HOME:
             return FakeResp(200)
+        if "/job/" in url:   # page d'une offre : description complète
+            jid = url.rsplit("/", 1)[1]
+            r = FakeResp(200)
+            body = ("Assist the professor with experimental psychology studies of child memory. " if jid == "9999"
+                    else "Train and evaluate computer vision models in PyTorch for our research team. ") * 5
+            r.text = f'<html><div data-automation="jobAdDetails"><p>{body}</p></div></html>'
+            return r
         if params["keywords"] == "machine learning intern":
             n = 30 if params["page"] == 1 else 5
-            data = {"data": [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)], "totalCount": 35}
+            jobs = [jdb_job(i + 30 * (params["page"] - 1)) for i in range(n)]
+            if params["page"] == 2:
+                jobs.append({**jdb_job(999, "Research Assistant I Department of Psychology"), "title": "Research Assistant I Department of Psychology", "advertiser": {"description": "EdUHK"}})
+            data = {"data": jobs, "totalCount": 36}
         else:
             data = {"data": [], "totalCount": 0}
         if url == collect.JOBSDB_HOME + "jobs":   # page de résultats : JSON inclus dans le HTML
@@ -130,7 +140,13 @@ assert _row["snippet"].startswith("Build CV models"), _row
 assert any("Seoul" in e and "linkedin" in e for e in collect.errors)
 jdb_offers = [o for o in collect.read_csv(tmp / "data" / "offers.csv") if "jobsdb" in o["sources"]]
 assert len(jdb_offers) == 35, len(jdb_offers)
-assert jdb_offers[0]["location"].endswith("Hong Kong") and "PyTorch" in jdb_offers[0]["snippet"], jdb_offers[0]
+assert jdb_offers[0]["location"].endswith("Hong Kong") and "computer vision models" in jdb_offers[0]["snippet"], jdb_offers[0]
+assert all(len(o["snippet"]) >= 300 for o in jdb_offers), "description complète attendue"
+assert not any("Psychology" in o["title"] for o in jdb_offers), "poste de recherche hors thème à écarter"
+ex = collect.read_csv(next((tmp / "data" / "excluded").glob("*.csv")))
+assert any("Psychology" in e["title"] for e in ex), ex[-3:]
+day = collect.read_csv(next((tmp / "data" / "new").glob("*.csv")))
+assert sum("jobsdb" in r["sources"] for r in day) == 35 and all(len(r["snippet"]) >= 300 for r in day if "jobsdb" in r["sources"])
 assert all(p["pageSize"] == 30 for u, p in JDB["calls"] if u == collect.JOBSDB_API)
 offers = collect.read_csv(tmp / "data" / "offers.csv")
 titles = sorted((o["company"], o["title"], o["location"]) for o in offers)
@@ -186,5 +202,5 @@ assert collect.from_jobsdb(cfg_jdb) == []
 assert len(JDB["calls"]) == cfg_jdb["max_403"], JDB["calls"]
 assert any("jobsdb" in e and "403" in e for e in collect.errors)
 st = collect.json.loads((tmp / "data" / "jobsdb_state.json").read_text())
-assert len(st["seen"]) == 35, "la mémoire des offres vues doit survivre à un blocage"
+assert len(st["seen"]) == 36, "la mémoire des offres vues doit survivre à un blocage"
 print("JobsDB OK")

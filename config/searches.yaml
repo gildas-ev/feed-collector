@@ -61,6 +61,9 @@ jobsdb:
   impersonate: chrome      # empreinte navigateur présentée par curl_cffi
   mode: html               # html = page de résultats publique ; api = API JSON (403 Cloudflare depuis GitHub, testé le 10/12)
   seen_keep_days: 60       # durée de mémoire des offres déjà vues
+  descriptions_max: 80     # annonces complètes lues par passage (même pause) : nouvelles offres d'abord, puis rattrapage sur 14 jours
+  # Les postes de recherche universitaires (universities.role_regex) sans thème IA/données dans l'annonce complète
+  # (universities.relevance_regex) sont écartés : JobsDB publie ceux de toutes les disciplines (psychologie, linguistique…)
 
 zones:
   - location: "Hong Kong"
@@ -91,8 +94,8 @@ title_must_match: '(?i)\b(research assistant|project assistant|junior research|i
 title_exclude: '(?i)\b(senior|principal|director|vice president|\bvp\b|head of|manager|phd|ph\.d|doctoral|summer|vacation|year-?end|winter|technician|sdet|qa|test engineer|frontend|front-end|android|ios|wealth|trainee broker|jul\s*-\s*dec|rdss|management trainee)\b|暑期|寒假'
 # Titres clairement hors profil : écartés sans IA (gratuit), sauf s'ils contiennent un mot de title_rescue.
 # Ils restent consultables dans data/excluded/<date>.csv.
-title_out_of_profile: '(?i)\b(marketing|social media|branding|events?|communications?|public relations|\bpr\b|human resources?|\bhr\b|talent acquisition|recruit\w*|sales|retail|merchandis\w*|e-?commerce operations|customer service|teaching|teacher|tutor|education|graphic|design(er)?|ux|ui|content|copywrit\w*|video|photograph\w*|tax|audit|assurance|accounting|accountant|legal|law|paralegal|compliance|admin\w*|secretar\w*|receptionist|logistics|supply chain|procurement|sourcing|hospitality|f&b|chef|nurs\w*|pharmac\w*|clinical|interior|architect(?!ure)|civil|mechanical|construction|property|real estate|insurance agent|actuarial|journalis\w*|editor\w*|cyber\s?security|security operations|sre|site reliability|network engineer|business development|go-to-market|deals|manufacturing|equipment|process engineer|mobile)\b|薪酬|人力|行政|销售|市场|财务|会计|审计|法务|市场|营销|新媒体|品牌|公关|人力|招聘|HRBP|采购|销售|售后|运营|客服|行政|财务|会计|审计|法务|设计师|QC|质检|主播|直播|编辑|KOL|红人|物流|仓储|ソーシャルメディア|マーケティング|営業|人事'
-title_rescue: '(?i)research|data|\bai\b|\bml\b|machine|quant|engineer|software|develop|scien|vision|model|risk|trading|analytic|tech|digital|automation|algorithm|computer|python|系统|算法|数据|研发|量化|风险'
+title_out_of_profile: '(?i)\b(marketing|social media|branding|events?|communications?|public relations|\bpr\b|human resources?|\bhr\b|talent acquisition|recruit\w*|sales|retail|merchandis\w*|e-?commerce operations|customer service|teaching|teacher|tutor|education|graphic|design(er)?|ux|ui|content|copywrit\w*|video|photograph\w*|tax|audit|assurance|accounting|accountant|legal|law|paralegal|compliance|admin\w*|secretar\w*|receptionist|logistics|supply chain|procurement|sourcing|hospitality|f&b|chef|nurs\w*|pharmac\w*|clinical|interior|architect(?!ure)|civil|mechanical|construction|property|real estate|insurance|financial (consultant|planning|planner)\w*|business consultant|consultant trainee|investment trainee|private banking|actuarial|journalis\w*|editor\w*|cyber\s?security|security operations|sre|site reliability|network engineer|business development|go-to-market|deals|manufacturing|equipment|process engineer|mobile)\b|薪酬|人力|行政|销售|市场|财务|会计|审计|法务|市场|营销|新媒体|品牌|公关|人力|招聘|HRBP|采购|销售|售后|运营|客服|行政|财务|会计|审计|法务|设计师|QC|质检|主播|直播|编辑|KOL|红人|物流|仓储|財富|理財|保險|保险|ソーシャルメディア|マーケティング|営業|人事'
+title_rescue: '(?i)research|data|\bai\b|\bml\b|machine|quant|engineer|software|develop|scien|vision|model|risk|trading|analytic|tech|digital|automation|algorithm|computer|python|programmer|programming|系统|算法|数据|研发|量化|风险|信息科技|人工智能|資訊科技'
 
 location_keywords: [hong kong, hongkong, "hk", kowloon, singapore, shanghai, shenzhen, guangzhou, beijing, taipei, taiwan, seoul, korea, tokyo, japan, "apac", "asia"]
 
@@ -103,7 +106,8 @@ max_age_days: {ats: 90, univ: 45}
 linkedin_new_descriptions_max: 400
 
 # Sources généralistes très bruitées : seuls les titres contenant un mot de title_rescue sont gardés
-require_relevant_title_for: [mycareersfuture]
+# JobsDB ajouté le 12/12 : 112 offres sur 262 sans mot du profil dans le titre (AIA, conseillers financiers, « trainee »…)
+require_relevant_title_for: [mycareersfuture, jobsdb]
 
 # Universités de Hong Kong : postes de recherche (research assistant…), publiés sur leurs sites RH
 universities:
