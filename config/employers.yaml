@@ -72,7 +72,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
   last_ok: '2026-12-10'
 - ats: workday
   host: hitachi.wd1.myworkdayjobs.com
@@ -459,7 +459,8 @@ employers:
   added: '2026-12-09'
   via: auto
   active: true
-  fail_count: 2
+  fail_count: 0
+  last_ok: '2026-12-13'
 - ats: ashby
   slug: Plaud
   name: Plaud
