@@ -1,13 +1,12 @@
-[linkedin 'research assistant machine learning' Hong Kong p1] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin 'data analyst intern' Shanghai, China p0] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin 'data science intern' Taipei, Taiwan p0] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin] 3 recherches interrompues par un blocage
+[linkedin 'quantitative intern' Singapore p5] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
+[linkedin 'technology intern bank' Shanghai, China p2] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
+[linkedin] 2 recherches interrompues par un blocage
 [jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
-[rattrapage] 16 recherches vides relancées pour les zones prioritaires
+[jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
+[rattrapage] 18 recherches vides relancées pour les zones prioritaires
 [employeur workday:invesco.wd1.myworkdayjobs.com/ivz (limité, réessai demain)] RateLimited('429 répété https://invesco.wd1.myworkdayjobs.com/wday/cxs/invesco/IVZ/jobs')
 [employeur workday:ntu.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
 [employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers (limité, réessai demain)] RateLimited('429 répété https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
-[employeur workday:singpost.wd3.myworkdayjobs.com/externalcareerssite] RuntimeError("HTTP 403 https://singpost.wd3.myworkdayjobs.com/wday/cxs/singpost/externalCareersSite/jobs : '<!DOCTYPE html>\\n<html>\\n\\n<head>\\n    <style>body{color:#333;font-family:Roboto,sans-serif;height:100%;margin:0;text-align:center;width:100%}.graphicsCon'")
 [employeur workday:hitachi.wd1.myworkdayjobs.com/hitachi (limité, réessai demain)] RateLimited('429 répété https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/hitachi/jobs')
 [employeur workday:visa.wd5.myworkdayjobs.com/visa (limité, réessai demain)] RateLimited('429 répété https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs')
 [employeur workday:illumina.wd1.myworkdayjobs.com/illumina-careers (limité, réessai demain)] RateLimited('429 répété https://illumina.wd1.myworkdayjobs.com/wday/cxs/illumina/illumina-careers/jobs')
@@ -20,7 +19,6 @@
 [employeur workday:resmed.wd3.myworkdayjobs.com/resmed_external_careers (limité, réessai demain)] RateLimited('429 répété https://resmed.wd3.myworkdayjobs.com/wday/cxs/resmed/ResMed_External_Careers/jobs')
 [employeur workday:marvell.wd1.myworkdayjobs.com/marvellcareers (limité, réessai demain)] RateLimited('429 répété https://marvell.wd1.myworkdayjobs.com/wday/cxs/marvell/MarvellCareers/jobs')
 [employeur workday:alcon.wd5.myworkdayjobs.com/careers_alcon (limité, réessai demain)] RateLimited('429 répété https://alcon.wd5.myworkdayjobs.com/wday/cxs/alcon/careers_alcon/jobs')
-[employeur workday:healthcatalyst.wd5.myworkdayjobs.com/healthcatalystcareers (limité, réessai demain)] RateLimited('429 répété https://healthcatalyst.wd5.myworkdayjobs.com/wday/cxs/healthcatalyst/healthcatalystcareers/jobs')
 [employeur workday:gartner.wd5.myworkdayjobs.com/ext (limité, réessai demain)] RateLimited('429 répété https://gartner.wd5.myworkdayjobs.com/wday/cxs/gartner/EXT/jobs')
 [employeur workday:knightfrank.wd103.myworkdayjobs.com/kf (limité, réessai demain)] RateLimited('429 répété https://knightfrank.wd103.myworkdayjobs.com/wday/cxs/knightfrank/KF/jobs')
 [employeur workday:djeholdings.wd5.myworkdayjobs.com/zenocareers (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/ZenoCareers/jobs')
@@ -35,15 +33,19 @@
 [employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs (limité, réessai demain)] RateLimited('429 répété https://danaher.wd1.myworkdayjobs.com/wday/cxs/danaher/DanaherJobs/jobs')
 [employeur workday:som.wd5.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://som.wd5.myworkdayjobs.com/wday/cxs/som/External/jobs')
 [employeur workday:logicalis.wd3.myworkdayjobs.com/logicaliscareers (limité, réessai demain)] RateLimited('429 répété https://logicalis.wd3.myworkdayjobs.com/wday/cxs/logicalis/LogicalisCareers/jobs')
+[employeur workday:sggovterp.wd102.myworkdayjobs.com/publicservicecareers] RuntimeError("HTTP 403 https://sggovterp.wd102.myworkdayjobs.com/wday/cxs/sggovterp/PublicServiceCareers/jobs : '<html>\\r\\n<head><title>403 Forbidden</title></head>\\r\\n<body>\\r\\n<center><h1>403 Forbidden</h1></center>\\r\\n</body>\\r\\n</html>\\r\\n<!-- a padding to disable MSIE a'")
 [employeur workday:christies.wd3.myworkdayjobs.com/christies_careers (limité, réessai demain)] RateLimited('429 répété https://christies.wd3.myworkdayjobs.com/wday/cxs/christies/Christies_Careers/jobs')
+[employeur workday:ensigninfosecurity.wd3.myworkdayjobs.com/ensign_careers (limité, réessai demain)] RateLimited('429 répété https://ensigninfosecurity.wd3.myworkdayjobs.com/wday/cxs/ensigninfosecurity/Ensign_Careers/jobs')
 [employeur workday:pinebridge.wd5.myworkdayjobs.com/pinebridge_career_site (limité, réessai demain)] RateLimited('429 répété https://pinebridge.wd5.myworkdayjobs.com/wday/cxs/pinebridge/PineBridge_Career_Site/jobs')
 [employeur workday:ag.wd3.myworkdayjobs.com/airbus (limité, réessai demain)] RateLimited('429 répété https://ag.wd3.myworkdayjobs.com/wday/cxs/ag/Airbus/jobs')
 [employeur workday:johnsonelectric.wd3.myworkdayjobs.com/career_je (limité, réessai demain)] RateLimited('429 répété https://johnsonelectric.wd3.myworkdayjobs.com/wday/cxs/johnsonelectric/Career_JE/jobs')
 [employeur workday:hl.wd1.myworkdayjobs.com/campus (limité, réessai demain)] RateLimited('429 répété https://hl.wd1.myworkdayjobs.com/wday/cxs/hl/Campus/jobs')
-[université CityU] RuntimeError('page illisible : https://www.cityu.edu.hk/hro/en/job/current/research.asp')
+[employeur workday:fwd.wd3.myworkdayjobs.com/fwdcareersite (limité, réessai demain)] RateLimited('429 répété https://fwd.wd3.myworkdayjobs.com/wday/cxs/fwd/FWDcareersite/jobs')
 [université HKU] aucun poste pertinent repéré (structure de page à vérifier)
 [université HKUST] aucun poste pertinent repéré (structure de page à vérifier)
 [université CUHK-CSE] aucun poste pertinent repéré (structure de page à vérifier)
+[mycareersfuture 'intern' p2] RuntimeError('HTTP 504 https://api.mycareersfuture.gov.sg/v2/jobs?search=intern&limit=100&page=2&sortBy=new_posting_date : \'{"message": "Endpoint request timed out"}\'')
+[mycareersfuture 'internship' p2] RuntimeError('HTTP 504 https://api.mycareersfuture.gov.sg/v2/jobs?search=internship&limit=100&page=2&sortBy=new_posting_date : \'{"message": "Endpoint request timed out"}\'')
 [description jobsdb] https://hk.jobsdb.com/job/96289238 : RuntimeError('HTTP 404')
-[descriptions jobsdb] 3/5 descriptions récupérées, dont 2 pour des offres déjà livrées
-[descriptions linkedin] 17/18 descriptions récupérées pour les nouvelles offres
+[descriptions jobsdb] 4/6 descriptions récupérées, dont 1 pour des offres déjà livrées
+[descriptions linkedin] 27/29 descriptions récupérées pour les nouvelles offres
