@@ -117,7 +117,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
 - ats: smartrecruiters
   slug: InformaGroupPlc
   name: Informa
@@ -142,7 +142,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
   last_ok: '2026-12-10'
 - ats: workday
   host: razer.wd3.myworkdayjobs.com
@@ -402,7 +402,7 @@ employers:
   added: '2026-12-04'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 2
 - ats: workday
   host: danaher.wd1.myworkdayjobs.com
   tenant: danaher
@@ -439,8 +439,8 @@ employers:
   added: '2026-12-09'
   via: auto
   active: true
-  fail_count: 1
-  last_ok: '2026-12-13'
+  fail_count: 0
+  last_ok: '2026-12-14'
 - ats: workday
   host: christies.wd3.myworkdayjobs.com
   tenant: christies
@@ -460,7 +460,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-13'
+  last_ok: '2026-12-14'
 - ats: ashby
   slug: Plaud
   name: Plaud
@@ -494,7 +494,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-12'
+  last_ok: '2026-12-14'
 - ats: workday
   host: ag.wd3.myworkdayjobs.com
   tenant: ag
@@ -535,6 +535,22 @@ employers:
   tenant: fwd
   site: FWDcareersite
   name: FWD Insurance
+  added: '2026-12-14'
+  via: auto
+  active: true
+- ats: workday
+  host: iff.wd5.myworkdayjobs.com
+  tenant: iff
+  site: IFF_Careers
+  name: IFF
+  added: '2026-12-14'
+  via: auto
+  active: true
+- ats: workday
+  host: erm.wd3.myworkdayjobs.com
+  tenant: erm
+  site: ERM_Careers
+  name: Environmental Resources Management
   added: '2026-12-14'
   via: auto
   active: true
