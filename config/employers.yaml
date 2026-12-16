@@ -162,7 +162,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 0
   last_ok: '2026-12-16'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
@@ -269,8 +269,8 @@ employers:
   name: Gartner
   added: '2026-12-01'
   via: auto
-  active: true
-  fail_count: 2
+  active: false
+  fail_count: 3
 - ats: workday
   host: knightfrank.wd103.myworkdayjobs.com
   tenant: knightfrank
@@ -511,7 +511,8 @@ employers:
   added: '2026-12-10'
   via: auto
   active: true
-  fail_count: 1
+  fail_count: 0
+  last_ok: '2026-12-16'
 - ats: workday
   host: fticonsulting.wd108.myworkdayjobs.com
   tenant: fticonsulting
@@ -540,6 +541,8 @@ employers:
   added: '2026-12-14'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-16'
 - ats: workday
   host: iff.wd5.myworkdayjobs.com
   tenant: iff
@@ -572,3 +575,19 @@ employers:
   added: '2026-12-15'
   via: auto
   active: true
+- ats: ashby
+  slug: hud
+  name: HUD
+  added: '2026-12-16'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-16'
+- ats: smartrecruiters
+  slug: Sia
+  name: SIA
+  added: '2026-12-16'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-16'
