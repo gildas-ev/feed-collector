@@ -37,7 +37,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-15'
+  last_ok: '2026-12-16'
 - ats: workday
   host: ntu.wd3.myworkdayjobs.com
   tenant: ntu
@@ -162,7 +162,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-16'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
@@ -261,7 +261,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-14'
+  last_ok: '2026-12-16'
 - ats: workday
   host: gartner.wd5.myworkdayjobs.com
   tenant: gartner
@@ -494,7 +494,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-14'
+  last_ok: '2026-12-16'
 - ats: workday
   host: ag.wd3.myworkdayjobs.com
   tenant: ag
