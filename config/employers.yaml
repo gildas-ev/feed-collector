@@ -439,8 +439,8 @@ employers:
   added: '2026-12-09'
   via: auto
   active: true
-  fail_count: 1
-  last_ok: '2026-12-16'
+  fail_count: 0
+  last_ok: '2026-12-17'
 - ats: workday
   host: christies.wd3.myworkdayjobs.com
   tenant: christies
@@ -514,7 +514,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-17'
 - ats: workday
   host: fticonsulting.wd108.myworkdayjobs.com
   tenant: fticonsulting
@@ -523,8 +523,8 @@ employers:
   added: '2026-12-11'
   via: auto
   active: true
-  fail_count: 1
-  last_ok: '2026-12-16'
+  fail_count: 0
+  last_ok: '2026-12-17'
 - ats: workday
   host: hl.wd1.myworkdayjobs.com
   tenant: hl
