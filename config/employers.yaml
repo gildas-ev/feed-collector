@@ -73,7 +73,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-15'
+  last_ok: '2026-12-16'
 - ats: workday
   host: hitachi.wd1.myworkdayjobs.com
   tenant: hitachi
@@ -91,7 +91,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-16'
 - ats: workday
   host: visa.wd5.myworkdayjobs.com
@@ -503,6 +503,8 @@ employers:
   added: '2026-12-10'
   via: auto
   active: true
+  fail_count: 0
+  last_ok: '2026-12-16'
 - ats: workday
   host: johnsonelectric.wd3.myworkdayjobs.com
   tenant: johnsonelectric
@@ -591,3 +593,11 @@ employers:
   active: true
   fail_count: 0
   last_ok: '2026-12-16'
+- ats: workday
+  host: diageo.wd3.myworkdayjobs.com
+  tenant: diageo
+  site: Diageo_Careers
+  name: Diageo
+  added: '2026-12-16'
+  via: auto
+  active: true
