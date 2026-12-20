@@ -153,7 +153,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-18'
+  last_ok: '2026-12-20'
 - ats: workday
   host: ocbc.wd102.myworkdayjobs.com
   tenant: ocbc
@@ -162,7 +162,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-20'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com
@@ -188,7 +188,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-08'
 - ats: workday
   host: cardinalhealth.wd1.myworkdayjobs.com
@@ -451,7 +451,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-19'
+  last_ok: '2026-12-20'
 - ats: workday
   host: ensigninfosecurity.wd3.myworkdayjobs.com
   tenant: ensigninfosecurity
@@ -554,6 +554,7 @@ employers:
   added: '2026-12-14'
   via: auto
   active: true
+  fail_count: 1
 - ats: workday
   host: erm.wd3.myworkdayjobs.com
   tenant: erm

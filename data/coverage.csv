@@ -357,3 +357,14 @@ date,source,found,new,only_here
 2026-12-20,univ:CityU,6,0,6
 2026-12-20,univ:PolyU,50,0,50
 2026-12-20,TOTAL,476,24,employeurs_suivis=63;decouverts=0
+2026-12-20,ats:ashby,4,0,4
+2026-12-20,ats:lever,1,0,1
+2026-12-20,ats:smartrecruiters,30,0,30
+2026-12-20,ats:workday,15,0,15
+2026-12-20,jobsdb,3,3,3
+2026-12-20,jobspy:indeed,6,0,5
+2026-12-20,linkedin,185,13,185
+2026-12-20,mycareersfuture,110,0,109
+2026-12-20,univ:CityU,6,0,6
+2026-12-20,univ:PolyU,50,0,50
+2026-12-20,TOTAL,409,16,employeurs_suivis=63;decouverts=0
