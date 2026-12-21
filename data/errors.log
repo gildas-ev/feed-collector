@@ -1,12 +1,9 @@
-[linkedin 'technology intern bank' Singapore p3] RateLimited('LinkedIn bloqué après 6 essais : https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search')
-[linkedin] 1 recherches interrompues par un blocage
 [jobspy indeed] 8 recherches vides de suite : probablement bloqué, abandonné pour cette nuit
-[rattrapage] 19 recherches vides relancées pour les zones prioritaires
+[rattrapage] 18 recherches vides relancées pour les zones prioritaires
 [employeur workday:ntu.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
 [employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers (limité, réessai demain)] RateLimited('429 répété https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
 [employeur workday:hitachi.wd1.myworkdayjobs.com/hitachi (limité, réessai demain)] RateLimited('429 répété https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/hitachi/jobs')
-[employeur workday:visa.wd5.myworkdayjobs.com/visa (limité, réessai demain)] RateLimited('429 répété https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs')
-[employeur workday:abb.wd3.myworkdayjobs.com/external_career_page] RuntimeError("HTTP 403 https://abb.wd3.myworkdayjobs.com/wday/cxs/abb/External_Career_Page/jobs : '<!DOCTYPE html>\\n<html>\\n\\n<head>\\n    <style>body{color:#333;font-family:Roboto,sans-serif;height:100%;margin:0;text-align:center;width:100%}.graphicsCon'")
+[employeur workday:visa.wd5.myworkdayjobs.com/visa] RuntimeError("HTTP 403 https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs : '<!DOCTYPE html>\\n<html>\\n\\n<head>\\n    <style>body{color:#333;font-family:Roboto,sans-serif;height:100%;margin:0;text-align:center;width:100%}.graphicsCon'")
 [employeur workday:razer.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://razer.wd3.myworkdayjobs.com/wday/cxs/razer/Careers/jobs')
 [employeur workday:gsknch.wd3.myworkdayjobs.com/gskcareers (limité, réessai demain)] RateLimited('429 répété https://gsknch.wd3.myworkdayjobs.com/wday/cxs/gsknch/GSKCareers/jobs')
 [employeur workday:td.wd3.myworkdayjobs.com/td_bank_careers (limité, réessai demain)] RateLimited('429 répété https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD_Bank_Careers/jobs')
@@ -16,17 +13,18 @@
 [employeur workday:marvell.wd1.myworkdayjobs.com/marvellcareers (limité, réessai demain)] RateLimited('429 répété https://marvell.wd1.myworkdayjobs.com/wday/cxs/marvell/MarvellCareers/jobs')
 [employeur workday:alcon.wd5.myworkdayjobs.com/careers_alcon (limité, réessai demain)] RateLimited('429 répété https://alcon.wd5.myworkdayjobs.com/wday/cxs/alcon/careers_alcon/jobs')
 [employeur workday:knightfrank.wd103.myworkdayjobs.com/kf (limité, réessai demain)] RateLimited('429 répété https://knightfrank.wd103.myworkdayjobs.com/wday/cxs/knightfrank/KF/jobs')
+[employeur workday:djeholdings.wd5.myworkdayjobs.com/zenocareers (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/ZenoCareers/jobs')
 [employeur workday:airliquidehr.wd3.myworkdayjobs.com/airliquideexternalcareer (limité, réessai demain)] RateLimited('429 répété https://airliquidehr.wd3.myworkdayjobs.com/wday/cxs/airliquidehr/AirLiquideExternalCareer/jobs')
 [employeur workday:rockwellautomation.wd1.myworkdayjobs.com/external_rockwell_automation (limité, réessai demain)] RateLimited('429 répété https://rockwellautomation.wd1.myworkdayjobs.com/wday/cxs/rockwellautomation/External_Rockwell_Automation/jobs')
 [employeur workday:hlb.wd3.myworkdayjobs.com/hlbcareers (limité, réessai demain)] RateLimited('429 répété https://hlb.wd3.myworkdayjobs.com/wday/cxs/hlb/HLBCareers/jobs')
+[employeur workday:jd.wd103.myworkdayjobs.com/campus_career_site (limité, réessai demain)] RateLimited('429 répété https://jd.wd103.myworkdayjobs.com/wday/cxs/jd/Campus_Career_Site/jobs')
 [employeur workday:db.wd3.myworkdayjobs.com/dbwebsite (limité, réessai demain)] RateLimited('429 répété https://db.wd3.myworkdayjobs.com/wday/cxs/db/DBWebsite/jobs')
 [employeur workday:djeholdings.wd5.myworkdayjobs.com/edelman-careers-e200 (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/edelman-careers-E200/jobs')
 [employeur workday:sunlife.wd3.myworkdayjobs.com/experienced-jobs (limité, réessai demain)] RateLimited('429 répété https://sunlife.wd3.myworkdayjobs.com/wday/cxs/sunlife/Experienced-Jobs/jobs')
 [employeur workday:dxctechnology.wd1.myworkdayjobs.com/dxcjobs (limité, réessai demain)] RateLimited('429 répété https://dxctechnology.wd1.myworkdayjobs.com/wday/cxs/dxctechnology/DXCJobs/jobs')
-[employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs] SSLError(MaxRetryError("HTTPSConnectionPool(host='danaher.wd1.myworkdayjobs.com', port=443): Max retries exceeded with url: /wday/cxs/danaher/DanaherJobs/jobs (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)')))"))
+[employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs (limité, réessai demain)] RateLimited('429 répété https://danaher.wd1.myworkdayjobs.com/wday/cxs/danaher/DanaherJobs/jobs')
 [employeur workday:som.wd5.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://som.wd5.myworkdayjobs.com/wday/cxs/som/External/jobs')
-[employeur workday:christies.wd3.myworkdayjobs.com/christies_careers (limité, réessai demain)] RateLimited('429 répété https://christies.wd3.myworkdayjobs.com/wday/cxs/christies/Christies_Careers/jobs')
-[employeur workday:ensigninfosecurity.wd3.myworkdayjobs.com/ensign_careers (limité, réessai demain)] RateLimited('429 répété https://ensigninfosecurity.wd3.myworkdayjobs.com/wday/cxs/ensigninfosecurity/Ensign_Careers/jobs')
+[employeur workday:logicalis.wd3.myworkdayjobs.com/logicaliscareers (limité, réessai demain)] RateLimited('429 répété https://logicalis.wd3.myworkdayjobs.com/wday/cxs/logicalis/LogicalisCareers/jobs')
 [employeur workday:pinebridge.wd5.myworkdayjobs.com/pinebridge_career_site (limité, réessai demain)] RateLimited('429 répété https://pinebridge.wd5.myworkdayjobs.com/wday/cxs/pinebridge/PineBridge_Career_Site/jobs')
 [employeur workday:ag.wd3.myworkdayjobs.com/airbus (limité, réessai demain)] RateLimited('429 répété https://ag.wd3.myworkdayjobs.com/wday/cxs/ag/Airbus/jobs')
 [employeur workday:johnsonelectric.wd3.myworkdayjobs.com/career_je (limité, réessai demain)] RateLimited('429 répété https://johnsonelectric.wd3.myworkdayjobs.com/wday/cxs/johnsonelectric/Career_JE/jobs')
@@ -35,6 +33,7 @@
 [employeur workday:iff.wd5.myworkdayjobs.com/iff_careers (limité, réessai demain)] RateLimited('429 répété https://iff.wd5.myworkdayjobs.com/wday/cxs/iff/IFF_Careers/jobs')
 [employeur workday:erm.wd3.myworkdayjobs.com/erm_careers (limité, réessai demain)] RateLimited('429 répété https://erm.wd3.myworkdayjobs.com/wday/cxs/erm/ERM_Careers/jobs')
 [employeur workday:dbs.wd3.myworkdayjobs.com/dbs_careers (limité, réessai demain)] RateLimited('429 répété https://dbs.wd3.myworkdayjobs.com/wday/cxs/dbs/DBS_Careers/jobs')
+[employeur workday:diageo.wd3.myworkdayjobs.com/diageo_careers (limité, réessai demain)] RateLimited('429 répété https://diageo.wd3.myworkdayjobs.com/wday/cxs/diageo/Diageo_Careers/jobs')
 [employeur workday:edwards.wd5.myworkdayjobs.com/edwardscareers (limité, réessai demain)] RateLimited('429 répété https://edwards.wd5.myworkdayjobs.com/wday/cxs/edwards/EdwardsCareers/jobs')
 [université PolyU] aucun poste pertinent repéré (structure de page à vérifier)
 [université CityU] RuntimeError('page illisible : https://www.cityu.edu.hk/hro/en/job/current/research.asp')
@@ -42,5 +41,5 @@
 [université HKUST] aucun poste pertinent repéré (structure de page à vérifier)
 [université CUHK-CSE] aucun poste pertinent repéré (structure de page à vérifier)
 [description jobsdb] https://hk.jobsdb.com/job/96289238 : RuntimeError('HTTP 404')
-[descriptions jobsdb] 2/5 descriptions récupérées, dont 1 pour des offres déjà livrées
-[descriptions linkedin] 29/29 descriptions récupérées pour les nouvelles offres
+[descriptions jobsdb] 3/6 descriptions récupérées, dont 1 pour des offres déjà livrées
+[descriptions linkedin] 23/23 descriptions récupérées pour les nouvelles offres
