@@ -396,3 +396,12 @@ date,source,found,new,only_here
 2026-12-22,mycareersfuture,112,6,112
 2026-12-22,univ:CityU,6,0,6
 2026-12-22,TOTAL,389,52,employeurs_suivis=63;decouverts=1
+2026-12-22,ats:ashby,4,0,4
+2026-12-22,ats:lever,2,0,0
+2026-12-22,ats:smartrecruiters,27,0,27
+2026-12-22,ats:workday,24,0,24
+2026-12-22,jobsdb,3,3,3
+2026-12-22,jobspy:indeed,29,2,15
+2026-12-22,linkedin,259,25,246
+2026-12-22,mycareersfuture,114,2,113
+2026-12-22,TOTAL,447,30,employeurs_suivis=63;decouverts=0

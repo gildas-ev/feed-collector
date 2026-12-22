@@ -455,7 +455,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-21'
+  last_ok: '2026-12-22'
 - ats: workday
   host: ensigninfosecurity.wd3.myworkdayjobs.com
   tenant: ensigninfosecurity
@@ -465,7 +465,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-21'
+  last_ok: '2026-12-22'
 - ats: ashby
   slug: Plaud
   name: Plaud
@@ -528,7 +528,7 @@ employers:
   added: '2026-12-11'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-22'
 - ats: workday
   host: hl.wd1.myworkdayjobs.com
