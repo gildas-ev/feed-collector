@@ -425,7 +425,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-22'
+  last_ok: '2026-12-23'
 - ats: workday
   host: logicalis.wd3.myworkdayjobs.com
   tenant: logicalis
@@ -528,7 +528,7 @@ employers:
   added: '2026-12-11'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-23'
 - ats: workday
   host: hl.wd1.myworkdayjobs.com
@@ -641,6 +641,16 @@ employers:
   tenant: carecorner
   site: CCS
   name: Care Corner
+  added: '2026-12-23'
+  via: auto
+  active: true
+  fail_count: 0
+  last_ok: '2026-12-23'
+- ats: workday
+  host: kearney.wd504.myworkdayjobs.com
+  tenant: kearney
+  site: External
+  name: Kearney
   added: '2026-12-23'
   via: auto
   active: true
