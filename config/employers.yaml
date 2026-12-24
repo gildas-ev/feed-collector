@@ -73,7 +73,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-23'
+  last_ok: '2026-12-24'
 - ats: workday
   host: hitachi.wd1.myworkdayjobs.com
   tenant: hitachi
@@ -163,7 +163,7 @@ employers:
   added: '2026-12-01'
   via: auto
   active: true
-  fail_count: 0
+  fail_count: 1
   last_ok: '2026-12-24'
 - ats: workday
   host: gsknch.wd3.myworkdayjobs.com

@@ -435,3 +435,12 @@ date,source,found,new,only_here
 2026-12-24,mycareersfuture,116,1,110
 2026-12-24,univ:CityU,6,0,6
 2026-12-24,TOTAL,533,42,employeurs_suivis=66;decouverts=1
+2026-12-24,ats:ashby,4,0,4
+2026-12-24,ats:lever,2,0,1
+2026-12-24,ats:smartrecruiters,27,0,25
+2026-12-24,ats:workday,13,0,12
+2026-12-24,jobspy:indeed,34,3,19
+2026-12-24,linkedin,330,15,318
+2026-12-24,mycareersfuture,115,0,110
+2026-12-24,univ:CityU,6,0,6
+2026-12-24,TOTAL,513,17,employeurs_suivis=66;decouverts=0

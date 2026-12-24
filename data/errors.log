@@ -2,10 +2,10 @@
 [rattrapage] 9 recherches vides relancées pour les zones prioritaires
 [employeur workday:ntu.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
 [employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers (limité, réessai demain)] RateLimited('429 répété https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
-[employeur workday:singpost.wd3.myworkdayjobs.com/externalcareerssite (limité, réessai demain)] RateLimited('429 répété https://singpost.wd3.myworkdayjobs.com/wday/cxs/singpost/externalCareersSite/jobs')
 [employeur workday:hitachi.wd1.myworkdayjobs.com/hitachi (limité, réessai demain)] RateLimited('429 répété https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/hitachi/jobs')
 [employeur workday:visa.wd5.myworkdayjobs.com/visa (limité, réessai demain)] RateLimited('429 répété https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs')
 [employeur workday:razer.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://razer.wd3.myworkdayjobs.com/wday/cxs/razer/Careers/jobs')
+[employeur workday:ocbc.wd102.myworkdayjobs.com/external] RuntimeError("HTTP 403 https://ocbc.wd102.myworkdayjobs.com/wday/cxs/ocbc/External/jobs : '<html>\\r\\n<head><title>403 Forbidden</title></head>\\r\\n<body>\\r\\n<center><h1>403 Forbidden</h1></center>\\r\\n</body>\\r\\n</html>\\r\\n<!-- a padding to disable MSIE a'")
 [employeur workday:gsknch.wd3.myworkdayjobs.com/gskcareers (limité, réessai demain)] RateLimited('429 répété https://gsknch.wd3.myworkdayjobs.com/wday/cxs/gsknch/GSKCareers/jobs')
 [employeur workday:td.wd3.myworkdayjobs.com/td_bank_careers (limité, réessai demain)] RateLimited('429 répété https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD_Bank_Careers/jobs')
 [employeur workday:cardinalhealth.wd1.myworkdayjobs.com/ext (limité, réessai demain)] RateLimited('429 répété https://cardinalhealth.wd1.myworkdayjobs.com/wday/cxs/cardinalhealth/EXT/jobs')
@@ -17,12 +17,11 @@
 [employeur workday:djeholdings.wd5.myworkdayjobs.com/zenocareers (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/ZenoCareers/jobs')
 [employeur workday:airliquidehr.wd3.myworkdayjobs.com/airliquideexternalcareer (limité, réessai demain)] RateLimited('429 répété https://airliquidehr.wd3.myworkdayjobs.com/wday/cxs/airliquidehr/AirLiquideExternalCareer/jobs')
 [employeur workday:rockwellautomation.wd1.myworkdayjobs.com/external_rockwell_automation (limité, réessai demain)] RateLimited('429 répété https://rockwellautomation.wd1.myworkdayjobs.com/wday/cxs/rockwellautomation/External_Rockwell_Automation/jobs')
-[employeur workday:hlb.wd3.myworkdayjobs.com/hlbcareers] SSLError(MaxRetryError("HTTPSConnectionPool(host='hlb.wd3.myworkdayjobs.com', port=443): Max retries exceeded with url: /wday/cxs/hlb/HLBCareers/jobs (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)')))"))
+[employeur workday:hlb.wd3.myworkdayjobs.com/hlbcareers (limité, réessai demain)] RateLimited('429 répété https://hlb.wd3.myworkdayjobs.com/wday/cxs/hlb/HLBCareers/jobs')
 [employeur workday:jd.wd103.myworkdayjobs.com/campus_career_site (limité, réessai demain)] RateLimited('429 répété https://jd.wd103.myworkdayjobs.com/wday/cxs/jd/Campus_Career_Site/jobs')
 [employeur workday:db.wd3.myworkdayjobs.com/dbwebsite (limité, réessai demain)] RateLimited('429 répété https://db.wd3.myworkdayjobs.com/wday/cxs/db/DBWebsite/jobs')
 [employeur workday:djeholdings.wd5.myworkdayjobs.com/edelman-careers-e200 (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/edelman-careers-E200/jobs')
 [employeur workday:sunlife.wd3.myworkdayjobs.com/experienced-jobs (limité, réessai demain)] RateLimited('429 répété https://sunlife.wd3.myworkdayjobs.com/wday/cxs/sunlife/Experienced-Jobs/jobs')
-[employeur workday:dxctechnology.wd1.myworkdayjobs.com/dxcjobs] SSLError(MaxRetryError("HTTPSConnectionPool(host='dxctechnology.wd1.myworkdayjobs.com', port=443): Max retries exceeded with url: /wday/cxs/dxctechnology/DXCJobs/jobs (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)')))"))
 [employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs (limité, réessai demain)] RateLimited('429 répété https://danaher.wd1.myworkdayjobs.com/wday/cxs/danaher/DanaherJobs/jobs')
 [employeur workday:som.wd5.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://som.wd5.myworkdayjobs.com/wday/cxs/som/External/jobs')
 [employeur workday:logicalis.wd3.myworkdayjobs.com/logicaliscareers (limité, réessai demain)] RateLimited('429 répété https://logicalis.wd3.myworkdayjobs.com/wday/cxs/logicalis/LogicalisCareers/jobs')
@@ -42,5 +41,5 @@
 [université HKUST] aucun poste pertinent repéré (structure de page à vérifier)
 [université CUHK-CSE] aucun poste pertinent repéré (structure de page à vérifier)
 [description jobsdb] https://hk.jobsdb.com/job/96289238 : RuntimeError('HTTP 404')
-[descriptions jobsdb] 2/6 descriptions récupérées, dont 1 pour des offres déjà livrées
-[descriptions linkedin] 33/33 descriptions récupérées pour les nouvelles offres
+[descriptions jobsdb] 1/5 descriptions récupérées, dont 1 pour des offres déjà livrées
+[descriptions linkedin] 14/14 descriptions récupérées pour les nouvelles offres
