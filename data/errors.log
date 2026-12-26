@@ -3,6 +3,7 @@
 [rattrapage] 24 recherches vides relancées pour les zones prioritaires
 [employeur workday:ntu.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs')
 [employeur workday:pwc.wd3.myworkdayjobs.com/global_campus_careers (limité, réessai demain)] RateLimited('429 répété https://pwc.wd3.myworkdayjobs.com/wday/cxs/pwc/Global_Campus_Careers/jobs')
+[employeur workday:singpost.wd3.myworkdayjobs.com/externalcareerssite (limité, réessai demain)] RateLimited('429 répété https://singpost.wd3.myworkdayjobs.com/wday/cxs/singpost/externalCareersSite/jobs')
 [employeur workday:hitachi.wd1.myworkdayjobs.com/hitachi (limité, réessai demain)] RateLimited('429 répété https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/hitachi/jobs')
 [employeur workday:visa.wd5.myworkdayjobs.com/visa (limité, réessai demain)] RateLimited('429 répété https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs')
 [employeur workday:razer.wd3.myworkdayjobs.com/careers (limité, réessai demain)] RateLimited('429 répété https://razer.wd3.myworkdayjobs.com/wday/cxs/razer/Careers/jobs')
@@ -21,13 +22,13 @@
 [employeur workday:hlb.wd3.myworkdayjobs.com/hlbcareers (limité, réessai demain)] RateLimited('429 répété https://hlb.wd3.myworkdayjobs.com/wday/cxs/hlb/HLBCareers/jobs')
 [employeur workday:jd.wd103.myworkdayjobs.com/campus_career_site (limité, réessai demain)] RateLimited('429 répété https://jd.wd103.myworkdayjobs.com/wday/cxs/jd/Campus_Career_Site/jobs')
 [employeur workday:db.wd3.myworkdayjobs.com/dbwebsite (limité, réessai demain)] RateLimited('429 répété https://db.wd3.myworkdayjobs.com/wday/cxs/db/DBWebsite/jobs')
+[employeur workday:djeholdings.wd5.myworkdayjobs.com/edelman-careers-e200 (limité, réessai demain)] RateLimited('429 répété https://djeholdings.wd5.myworkdayjobs.com/wday/cxs/djeholdings/edelman-careers-E200/jobs')
 [employeur workday:sunlife.wd3.myworkdayjobs.com/experienced-jobs (limité, réessai demain)] RateLimited('429 répété https://sunlife.wd3.myworkdayjobs.com/wday/cxs/sunlife/Experienced-Jobs/jobs')
 [employeur workday:danaher.wd1.myworkdayjobs.com/danaherjobs (limité, réessai demain)] RateLimited('429 répété https://danaher.wd1.myworkdayjobs.com/wday/cxs/danaher/DanaherJobs/jobs')
 [employeur workday:som.wd5.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://som.wd5.myworkdayjobs.com/wday/cxs/som/External/jobs')
 [employeur workday:logicalis.wd3.myworkdayjobs.com/logicaliscareers (limité, réessai demain)] RateLimited('429 répété https://logicalis.wd3.myworkdayjobs.com/wday/cxs/logicalis/LogicalisCareers/jobs')
 [employeur workday:christies.wd3.myworkdayjobs.com/christies_careers (limité, réessai demain)] RateLimited('429 répété https://christies.wd3.myworkdayjobs.com/wday/cxs/christies/Christies_Careers/jobs')
 [employeur workday:ensigninfosecurity.wd3.myworkdayjobs.com/ensign_careers (limité, réessai demain)] RateLimited('429 répété https://ensigninfosecurity.wd3.myworkdayjobs.com/wday/cxs/ensigninfosecurity/Ensign_Careers/jobs')
-[employeur workday:pinebridge.wd5.myworkdayjobs.com/pinebridge_career_site (limité, réessai demain)] RateLimited('429 répété https://pinebridge.wd5.myworkdayjobs.com/wday/cxs/pinebridge/PineBridge_Career_Site/jobs')
 [employeur workday:ag.wd3.myworkdayjobs.com/airbus (limité, réessai demain)] RateLimited('429 répété https://ag.wd3.myworkdayjobs.com/wday/cxs/ag/Airbus/jobs')
 [employeur workday:johnsonelectric.wd3.myworkdayjobs.com/career_je (limité, réessai demain)] RateLimited('429 répété https://johnsonelectric.wd3.myworkdayjobs.com/wday/cxs/johnsonelectric/Career_JE/jobs')
 [employeur workday:hl.wd1.myworkdayjobs.com/campus (limité, réessai demain)] RateLimited('429 répété https://hl.wd1.myworkdayjobs.com/wday/cxs/hl/Campus/jobs')
@@ -37,9 +38,12 @@
 [employeur workday:dbs.wd3.myworkdayjobs.com/dbs_careers (limité, réessai demain)] RateLimited('429 répété https://dbs.wd3.myworkdayjobs.com/wday/cxs/dbs/DBS_Careers/jobs')
 [employeur workday:diageo.wd3.myworkdayjobs.com/diageo_careers (limité, réessai demain)] RateLimited('429 répété https://diageo.wd3.myworkdayjobs.com/wday/cxs/diageo/Diageo_Careers/jobs')
 [employeur workday:edwards.wd5.myworkdayjobs.com/edwardscareers (limité, réessai demain)] RateLimited('429 répété https://edwards.wd5.myworkdayjobs.com/wday/cxs/edwards/EdwardsCareers/jobs')
+[employeur workday:kearney.wd504.myworkdayjobs.com/external (limité, réessai demain)] RateLimited('429 répété https://kearney.wd504.myworkdayjobs.com/wday/cxs/kearney/External/jobs')
+[employeur workday:otis.wd504.myworkdayjobs.com/rec_ext_gateway (limité, réessai demain)] RateLimited('429 répété https://otis.wd504.myworkdayjobs.com/wday/cxs/otis/REC_Ext_Gateway/jobs')
 [université PolyU] aucun poste pertinent repéré (structure de page à vérifier)
+[université CityU] RuntimeError('page illisible : https://www.cityu.edu.hk/hro/en/job/current/research.asp')
 [université HKU] aucun poste pertinent repéré (structure de page à vérifier)
 [université HKUST] aucun poste pertinent repéré (structure de page à vérifier)
 [université CUHK-CSE] aucun poste pertinent repéré (structure de page à vérifier)
 [descriptions jobsdb] 1/4 descriptions récupérées, dont 0 pour des offres déjà livrées
-[descriptions linkedin] 9/9 descriptions récupérées pour les nouvelles offres
+[descriptions linkedin] 12/12 descriptions récupérées pour les nouvelles offres

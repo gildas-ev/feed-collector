@@ -501,7 +501,7 @@ employers:
   via: auto
   active: true
   fail_count: 0
-  last_ok: '2026-12-24'
+  last_ok: '2026-12-26'
 - ats: workday
   host: ag.wd3.myworkdayjobs.com
   tenant: ag
